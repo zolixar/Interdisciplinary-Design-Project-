@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WareSync Project Demo</title>
+<meta name="description" content="Interactive demo of WareSync: a 5-robot warehouse fleet simulation and one Wi-Fi robot that lifts a pod. Team 48, Interdisciplinary Design Project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE confident, clear, a student team showing real work
+   IDEA a live control room: you run the fleet and drive the robot yourself
+   COLOUR same family as the build guide: cobalt, ink, red STOP, orange 5 V/pod, green pass
+   TYPE Space Grotesk for titles and numbers, Inter for text */
+:root{
+  --bg:#ffffff;--ink:#0b0d12;--soft:#4a5263;--zone:#eef2ff;--line:#d5dbea;--card:#ffffff;
+  --blue:#1240e0;--strip:#0f2a9c;--red:#d1242f;--orange:#d06a00;--green:#137a3f;--floor:#f4f1ea;--tape:#2b2f3a;
+  --r1:#1240e0;--r2:#d06a00;--r3:#137a3f;--r4:#7b3fe4;--r5:#c2255c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0d18;--ink:#e8ecf8;--soft:#a7b0c6;--zone:#141a2e;--line:#2a3350;--card:#10152a;
+    --blue:#7d97ff;--strip:#0f2a9c;--red:#ff6b6b;--orange:#ffaa4d;--green:#4cd38a;--floor:#1b2030;--tape:#c9cfdd;
+    --r1:#7d97ff;--r2:#ffa94d;--r3:#51cf66;--r4:#b197fc;--r5:#f783ac;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0d18;--ink:#e8ecf8;--soft:#a7b0c6;--zone:#141a2e;--line:#2a3350;--card:#10152a;
+  --blue:#7d97ff;--strip:#0f2a9c;--red:#ff6b6b;--orange:#ffaa4d;--green:#4cd38a;--floor:#1b2030;--tape:#c9cfdd;
+  --r1:#7d97ff;--r2:#ffa94d;--r3:#51cf66;--r4:#b197fc;--r5:#f783ac;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700;margin-bottom:10px}
+h3{font-size:19px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px}
+button{font:inherit;color:inherit}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;min-height:60px}
+.brand{font:700 20px "Space Grotesk",sans-serif;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px;flex:none}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--blue);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px}
+.brand i b{background:#fff;border-radius:1px}
+.bar nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.bar nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.bar nav a:hover{background:var(--zone);color:var(--ink)}
+.stopall{flex:none;background:var(--red);color:#fff;border:0;border-radius:10px;font:700 15px "Space Grotesk",sans-serif;letter-spacing:.04em;padding:0 16px;min-height:44px;cursor:pointer}
+.stopall:active{transform:scale(.97)}
+@media(max-width:760px){.bar nav{display:none}.bar .in{justify-content:space-between}}
+
+/* hero */
+.hero{background:var(--strip);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;padding-block:64px 56px;align-items:center}
+.kicker{font:600 14px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#b9c8ff;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:700;line-height:.98}
+.hero p{font-size:19px;color:#dbe4ff;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.btn.white{background:#fff;color:var(--strip)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px}
+.tile b{display:block;font:700 30px "Space Grotesk",sans-serif;line-height:1.1}
+.tile span{font-size:14px;color:#dbe4ff}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr);padding-block:44px 40px}}
+
+/* sections */
+section.s{padding-block:64px 24px;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;color:var(--soft);max-width:72ch}
+.eyebrow{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+@media(max-width:960px){.split{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.panel + .panel{margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.ctl:hover{background:var(--zone)}
+.ctl.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:40px;font-size:15px}
+.switch input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch input:checked{background:var(--green)}
+.switch input:checked::after{left:21px}
+.switch input:focus-visible,.ctl:focus-visible,.pad button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--zone);border-radius:10px;padding:8px 10px}
+.stat span{display:block;font-size:12.5px;color:var(--soft)}
+.stat b{font:700 22px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.stat.bad b{color:var(--red)}
+.stat.good b{color:var(--green)}
+.banner{display:none;margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red);font-weight:600}
+.banner.on{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.msg{min-height:24px;font-size:14.5px;color:var(--soft);margin-top:8px}
+.msg.warn{color:var(--red)}
+.log{list-style:none;margin:0;padding:0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:150px;overflow:auto}
+.log li{padding:2px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.log li.bad{color:var(--red)}
+.log li.good{color:var(--green)}
+small.hint{display:block;color:var(--soft);font-size:13.5px;margin-top:6px}
+
+/* fleet map */
+.mapwrap{position:relative}
+#fleet svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+#fleet .cell{fill:var(--card);stroke:var(--line);stroke-width:2;cursor:pointer}
+#fleet .cell:hover{fill:var(--zone)}
+#fleet .cid{font:12px Inter,sans-serif;fill:var(--soft);pointer-events:none}
+#fleet .blk{fill:url(#hatch);stroke:var(--red);stroke-width:2;pointer-events:none}
+#fleet .blkt{font:600 13px Inter,sans-serif;fill:var(--red);pointer-events:none}
+#fleet .bot{transition:transform var(--dur,.55s) ease-in-out;pointer-events:none}
+#fleet .bot text{font:700 24px "Space Grotesk",sans-serif;fill:#fff}
+#fleet .tag text{font:600 12px Inter,sans-serif;pointer-events:none}
+#fleet .hit{fill:none;stroke:var(--red);stroke-width:6;animation:hit 1.1s ease-out forwards;pointer-events:none}
+#fleet .hitt{font:700 14px Inter,sans-serif;fill:var(--red);animation:fade 1.4s ease-out forwards}
+@keyframes hit{from{opacity:1;r:20}to{opacity:0;r:62}}
+@keyframes fade{0%,60%{opacity:1}to{opacity:0}}
+.bots{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bots li{display:flex;gap:10px;align-items:center;font-size:14.5px}
+.bots li i{flex:none;width:26px;height:26px;border-radius:6px;color:#fff;display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif;font-style:normal}
+
+/* robot drive */
+#floor{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--floor);cursor:crosshair;touch-action:none}
+#floor:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.drivegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.drivegrid{grid-template-columns:minmax(0,1fr)}}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(60px,1fr));gap:8px}
+.pad button,.nud button,.lift button{min-height:60px;min-width:60px;border-radius:12px;border:1px solid var(--line);background:var(--zone);font:700 18px "Space Grotesk",sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.held,.pad button:active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pad .blank{visibility:hidden}
+.nud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.nud button{font-size:14px;min-width:0}
+.lift{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.lift button{font-size:15px}
+.bigstop{width:100%;min-height:84px;margin-top:10px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 30px "Space Grotesk",sans-serif;letter-spacing:.06em;cursor:pointer}
+.bigstop:active{transform:scale(.98)}
+.arrived{width:100%;min-height:60px;margin-top:8px;border-radius:12px;border:2px solid var(--green);background:transparent;color:var(--green);font:600 16px Inter,sans-serif;cursor:pointer}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14.5px;margin:0}
+.readout dt{color:var(--soft)}
+.readout dd{margin:0;font-variant-numeric:tabular-nums}
+.chipok{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600}
+.chipok.y{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green)}
+.chipok.n{background:var(--zone);color:var(--soft)}
+.timeout{height:8px;border-radius:4px;background:var(--zone);overflow:hidden;margin-top:6px}
+.timeout i{display:block;height:100%;width:0;background:var(--orange)}
+#cam{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:#222}
+.task{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--zone);margin-bottom:12px;font-weight:500}
+
+/* stop path */
+.lane{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 10px}
+.node{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--card);transition:border-color .2s,background .2s}
+.node b{font:600 16px "Space Grotesk",sans-serif;display:block}
+.node span{font-size:13.5px;color:var(--soft)}
+.node.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.track{position:relative;height:44px;border-radius:10px;background:var(--zone);overflow:hidden;margin-top:8px}
+.track .seg{position:absolute;top:0;bottom:0;border-right:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap}
+.track .cur{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink);left:0}
+.track .lim{position:absolute;right:0;top:0;bottom:0;border-left:2px dashed var(--red)}
+.scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:4px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px}
+.steps li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:8px;font-size:15px}
+.steps li.on{background:color-mix(in srgb,var(--blue) 12%,var(--card));font-weight:600}
+.big{font:700 clamp(36px,5vw,54px) "Space Grotesk",sans-serif;line-height:1;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.lane{grid-template-columns:1fr 1fr}}
+
+/* matrix */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:28px}
+.scroll{overflow-x:auto}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.total{border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.total.win{border-color:var(--green)}
+.total b{font:700 40px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.total .meter{height:10px;border-radius:5px;background:var(--zone);overflow:hidden;margin-top:6px}
+.total .meter i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.total.win .meter i{background:var(--green)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+
+/* requirements */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.chip{min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.req{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.req header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.req header b{font:700 20px "Space Grotesk",sans-serif}
+.prio{font-size:12px;font-weight:600;padding:2px 9px;border-radius:12px}
+.prio.Must{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
+.prio.Should{background:color-mix(in srgb,var(--orange) 16%,var(--card));color:var(--orange)}
+.prio.Could{background:var(--zone);color:var(--soft)}
+.req p{margin:0;font-size:15px}
+.req .tgt{font-size:14px;color:var(--soft)}
+.req .stt{font-size:13.5px;font-weight:600}
+.req .stt.ok{color:var(--green)}
+.req .stt.mid{color:var(--orange)}
+.req .stt.todo{color:var(--soft)}
+.req a{font-size:14px;margin-top:auto}
+
+/* budget */
+.budget{height:46px;border-radius:10px;background:var(--zone);display:flex;overflow:hidden;margin:16px 0 6px;position:relative}
+.budget i{font-style:normal;display:flex;align-items:center;padding-left:10px;color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;transition:width .3s}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.person{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.person b{font:600 18px "Space Grotesk",sans-serif;display:block}
+.person .d{font-size:13px;color:var(--blue);font-weight:600;margin:2px 0 8px}
+.person p{font-size:14.5px;margin:0;color:var(--soft)}
+footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#fleet .bot{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="bar gut">
+  <div class="in">
+    <a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>WareSync</a>
+    <nav aria-label="Sections">
+      <a href="#fleet">Fleet</a><a href="#robot">Robot</a><a href="#safety">Stopping</a><a href="#choice">Design choice</a><a href="#reqs">Requirements</a><a href="#cost">Cost</a><a href="#team">Team</a>
+    </nav>
+    <button class="stopall" id="stopAll" type="button" title="Stops the robot and pauses the simulation">STOP ALL</button>
+  </div>
+</header>
+
+<div class="hero gut" id="top">
+  <div class="in">
+    <div>
+      <div class="kicker">Team 48 · Interdisciplinary Design Project</div>
+      <h1>WareSync: warehouse robots that share one floor safely.</h1>
+      <p>One Mac server plans paths for five virtual robots so they never crash, and drives one real robot that lifts and carries a storage pod. Try both below. Everything on this page runs in your browser.</p>
+      <div class="cta"><a class="btn white" href="#fleet">Run the fleet</a><a class="btn ghost" href="#robot">Drive the robot</a></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>0</b><span>collisions in 20 runs with cell locks</span></div>
+      <div class="tile"><b>0.29 s</b><span>STOP to wheels still, on paper</span></div>
+      <div class="tile"><b>13.7 mm</b><span>lift height for a 150 g pod</span></div>
+      <div class="tile"><b>2,851 TL</b><span>full prototype, under 3,000 TL</span></div>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- ================= FLEET ================= -->
+<section class="s gut" id="fleet">
+  <div class="in">
+    <div class="eyebrow">Module A · 2D fleet simulation</div>
+    <h2>Five robots, one planner, no crashes</h2>
+    <p class="lead">Each robot drives from its start to a pickup cell (<b>P</b>), then to a drop cell (<b>D</b>). The planner books every cell in space and time. Cell locks make a robot wait until the robot planned before it has left. Robot 1 is often late, like a real robot on Wi-Fi. Turn the locks off and watch what happens.</p>
+    <div class="split">
+      <div class="mapwrap">
+        <svg viewBox="0 0 500 500" role="img" aria-labelledby="fleetT" id="fleetSvg">
+          <title id="fleetT">5 by 5 warehouse grid with five numbered robots, their pickup and drop cells, and blocked aisles</title>
+          <defs>
+            <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--card)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--red)" stroke-width="3" opacity=".45"/></pattern>
+          </defs>
+          <g id="gCells"></g><g id="gTags"></g><g id="gPaths"></g><g id="gBots"></g><g id="gFx"></g>
+        </svg>
+        <small class="hint">Click an empty cell to block or open an aisle. The planner finds new paths at once.</small>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="row">
+            <button class="ctl primary" id="simPlay" type="button">Pause</button>
+            <button class="ctl" id="simStep" type="button">Step</button>
+            <button class="ctl" id="simNew" type="button">New tasks</button>
+            <button class="ctl" id="simReset" type="button">Reset</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="switch"><input type="checkbox" id="optLocks" checked>Cell locks</label>
+            <label class="switch"><input type="checkbox" id="optLag" checked>Robot 1 is late (30%)</label>
+            <label class="switch"><input type="checkbox" id="optPaths" checked>Show paths</label>
+          </div>
+          <label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-top:6px">Speed <input type="range" id="simSpeed" min="0.5" max="3" step="0.25" value="1" style="flex:1"><span id="simSpeedT" style="width:3em">1×</span></label>
+          <div class="banner" id="simStopped"><span>STOP pressed. Simulation paused.</span><button class="ctl" type="button" id="simResume">Resume</button></div>
+          <div class="stats">
+            <div class="stat"><span>Time step</span><b id="stStep">0</b></div>
+            <div class="stat"><span>Pods delivered</span><b id="stJobs">0</b></div>
+            <div class="stat" id="stHitBox"><span>Collisions</span><b id="stHits">0</b></div>
+            <div class="stat"><span>Rounds done</span><b id="stRounds">0</b></div>
+            <div class="stat"><span>Waits at a lock</span><b id="stWaits">0</b></div>
+            <div class="stat"><span>Robot 1 late moves</span><b id="stLate">0</b></div>
+          </div>
+          <div class="msg" id="simMsg" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <h3>Robots</h3>
+          <ul class="bots" id="botList"></ul>
+        </div>
+        <div class="panel">
+          <h3>Event log</h3>
+          <ul class="log" id="simLog" aria-live="polite"></ul>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px;color:var(--soft);font-size:15px">This is the same method as our Python study <code>fleet_simulation.py</code> (prioritized space-time A* with cell locks), rewritten in JavaScript. In 20 runs it gave 0 collisions with locks and 20 collisions in 7 runs without them.</p>
+  </div>
+</section>
+
+<!-- ================= ROBOT ================= -->
+<section class="s gut" id="robot">
+  <div class="in">
+    <div class="eyebrow">Module B · the real robot</div>
+    <h2>Drive it, line it up, lift the pod</h2>
+    <p class="lead">This is a model of our ESP32-S3 robot on the 1.5 m floor grid. Hold a drive button (or an arrow key) to move. The page repeats the command every 200 ms. If no command arrives for 0.5 s, the robot stops by itself. Use the small nudge steps to centre on a marker, then lift the pod and carry it to the green cell.</p>
+    <div class="split">
+      <div>
+        <div class="task"><span id="taskText">Carry the pod to cell 17</span><span id="taskDone" style="color:var(--green)">0 delivered</span></div>
+        <canvas id="floor" tabindex="0" aria-label="Top view of the 5 by 5 floor grid with the robot, the pod and the target cell. Click here, then use the arrow keys to drive."></canvas>
+        <small class="hint">Keys (click the floor first): arrows drive, Shift + arrow nudges, U lifts up, J lowers, Space is STOP, A is Arrived.</small>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <label class="switch"><input type="checkbox" id="wifi" checked>Wi-Fi link</label>
+            <span id="rState" style="font-weight:600">stopped</span>
+          </div>
+          <div style="font-size:13.5px;color:var(--soft);margin-top:4px">Time since last command: <span id="rSince">–</span></div>
+          <div class="timeout" title="The robot stops when this bar is full (0.5 s)"><i id="rBar"></i></div>
+          <div class="drivegrid" style="margin-top:12px">
+            <div>
+              <div class="pad" aria-label="Drive buttons. Hold to drive.">
+                <button class="blank" tabindex="-1" aria-hidden="true"></button>
+                <button type="button" data-hold="F" aria-label="Forward">▲</button>
+                <button class="blank" tabindex="-1" aria-hidden="true"></button>
+                <button type="button" data-hold="L" aria-label="Spin left">⟲</button>
+                <button type="button" data-hold="B" aria-label="Back">▼</button>
+                <button type="button" data-hold="R" aria-label="Spin right">⟳</button>
+              </div>
+              <div class="nud" aria-label="Nudge buttons">
+                <button type="button" data-tap="NF" title="1 cm forward">+1 cm</button>
+                <button type="button" data-tap="NB" title="1 cm back">−1 cm</button>
+                <button type="button" data-tap="NL" title="about 4° left">⟲ 4°</button>
+                <button type="button" data-tap="NR" title="about 4° right">⟳ 4°</button>
+              </div>
+              <div class="lift">
+                <button type="button" data-tap="U">Lift up</button>
+                <button type="button" data-tap="D">Lift down</button>
+              </div>
+            </div>
+            <div>
+              <canvas id="cam" width="320" height="240" aria-label="Floor camera view under the robot"></canvas>
+              <div style="font-size:13.5px;color:var(--soft);margin-top:4px">Floor camera, 320 × 240, 5 pictures per second</div>
+            </div>
+          </div>
+          <button class="bigstop" type="button" data-tap="S">STOP</button>
+          <button class="arrived" type="button" id="arrived">Arrived (I can see the cell)</button>
+        </div>
+        <div class="panel">
+          <dl class="readout">
+            <dt>Dashboard cell</dt><dd id="rCell">–</dd>
+            <dt>Offset from marker</dt><dd id="rOff">–</dd>
+            <dt>Centred (R2)</dt><dd id="rR2"><span class="chipok n">no marker</span></dd>
+            <dt>Lift</dt><dd id="rLift">down, 0.0 mm</dd>
+            <dt>Speed</dt><dd id="rSpeed">0.00 m/s</dd>
+            <dt>Round trip</dt><dd id="rRtt">–</dd>
+          </dl>
+        </div>
+        <div class="panel">
+          <h3>Messages (page ↔ robot)</h3>
+          <ul class="log" id="rLog" aria-live="polite"></ul>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px;color:var(--soft);font-size:15px">The dashboard cell changes only when the camera reads a marker or the operator presses Arrived (hazard H7). The marker drawings here are for illustration. The real floor uses printed ArUco markers 4×4_50, IDs 0–24.</p>
+  </div>
+</section>
+
+<!-- ================= STOP PATH ================= -->
+<section class="s gut" id="safety">
+  <div class="in">
+    <div class="eyebrow">Safety · requirement R7</div>
+    <h2>How fast does it stop?</h2>
+    <p class="lead">The wheels must stop within 1.0 s after STOP, after the drive button is released, or when Wi-Fi is lost. Play each case to see where the time goes and how far the robot rolls at 0.25 m/s. Times are our Assignment 2 estimates; we film the real test in Weeks 11–12.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="chip" type="button" data-case="stop" aria-pressed="true">STOP button</button>
+      <button class="chip" type="button" data-case="wifi" aria-pressed="false">Wi-Fi lost</button>
+      <button class="ctl primary" type="button" id="playPath">Play</button>
+    </div>
+    <div class="lane" id="lane"></div>
+    <div class="track" id="track"><div class="lim" title="1.0 s limit"></div><div class="cur" id="cur"></div></div>
+    <div class="scale"><span>0 s</span><span>0.5 s</span><span style="color:var(--red)">1.0 s limit</span></div>
+    <div class="split" style="margin-top:14px">
+      <ol class="steps" id="pathSteps"></ol>
+      <div class="panel" style="display:flex;gap:28px;flex-wrap:wrap">
+        <div><div style="color:var(--soft);font-size:14px">Time</div><div class="big" id="pathMs">0 ms</div></div>
+        <div><div style="color:var(--soft);font-size:14px">Robot still rolls</div><div class="big" id="pathCm">0.0 cm</div><div style="font-size:13.5px;color:var(--soft)">one cell is 30 cm</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DECISION ================= -->
+<section class="s gut" id="choice">
+  <div class="in">
+    <div class="eyebrow">Design choice · Assignment 2</div>
+    <h2>Why one central planner?</h2>
+    <p class="lead">We compared two concepts. <b>Concept 1</b>: one Mac plans every path and the robot reads floor markers. <b>Concept 2</b>: each robot plans for itself and guesses its position from wheel motion. Move the weights and see if the choice still holds.</p>
+    <div class="presets" id="presets" style="margin-top:16px"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Criterion</th><th style="width:34%">Weight</th><th class="n">C1 score</th><th class="n">C2 score</th></tr></thead>
+        <tbody id="mBody"></tbody>
+      </table>
+    </div>
+    <div style="font-size:14px;color:var(--soft);margin-top:6px" id="wSum"></div>
+    <div class="totals">
+      <div class="total" id="t1"><div>Concept 1 · central, markers</div><b id="t1v">3.60</b><div class="meter"><i id="t1m"></i></div></div>
+      <div class="total" id="t2"><div>Concept 2 · each robot alone</div><b id="t2v">2.50</b><div class="meter"><i id="t2m"></i></div></div>
+    </div>
+    <h3 style="margin-top:26px">The simulation that decided it</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Method (20 runs, robot 1 late 30%)</th><th class="n">Collisions</th><th class="n">Runs finished</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Central plan, no cell locks</td><td class="n" style="color:var(--red)">20 (in 7 runs)</td><td class="n">20 of 20</td><td>Late moves cause crashes</td></tr>
+          <tr><td><b>Concept 1:</b> central plan with cell locks</td><td class="n" style="color:var(--green)">0</td><td class="n">20 of 20</td><td>Passes R1 and R10</td></tr>
+          <tr><td>Concept 2: each robot plans for itself</td><td class="n">0</td><td class="n" style="color:var(--red)">15 of 20</td><td>Robots blocked each other in 5 runs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REQUIREMENTS ================= -->
+<section class="s gut" id="reqs">
+  <div class="in">
+    <div class="eyebrow">What we must prove</div>
+    <h2>12 requirements, each with a test</h2>
+    <p class="lead">Status is from our Assignment 2 analysis. The tests run in Weeks 11–12 and the demo is in Week 13.</p>
+    <div class="chips" id="reqChips" role="group" aria-label="Filter by priority"></div>
+    <div class="reqs" id="reqList"></div>
+  </div>
+</section>
+
+<!-- ================= COST ================= -->
+<section class="s gut" id="cost">
+  <div class="in">
+    <div class="eyebrow">Requirement R9</div>
+    <h2>A fleet lab for under 3,000 TL</h2>
+    <p class="lead">Commercial warehouse fleets cost far more than a university lab can spend. Our full prototype, with batteries, protection, lift and floor grid, stays under the limit.</p>
+    <div class="budget" id="budget" role="img" aria-label="Budget bar"></div>
+    <div class="scale"><span>0 TL</span><span>1,500 TL</span><span style="color:var(--red)">3,000 TL limit</span></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <label class="switch"><input type="checkbox" id="optIR">Add optional IR line sensors (about 100 TL)</label>
+      <div style="font-size:17px">Total <b id="bTotal" style="font-family:'Space Grotesk'">2,851.63 TL</b> · left <b id="bLeft" style="color:var(--green)">148.37 TL</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="s gut" id="team" style="border-bottom:0">
+  <div class="in">
+    <div class="eyebrow">Who builds what</div>
+    <h2>Team 48</h2>
+    <div class="team">
+      <div class="person"><b>Ameur El Heni</b><div class="d">Software Engineering</div><p>Mac server, path planner, cell locks, the 5 virtual robots and the web dashboard.</p></div>
+      <div class="person"><b>Sidrah Süleyman</b><div class="d">Computer Engineering · Systems lead</div><p>Robot firmware, Wi-Fi link, safety stop, camera and the floor-marker decoder.</p></div>
+      <div class="person"><b>Alaallah Bai</b><div class="d">Computer Engineering</div><p>Power system, motors, servo, lift mechanism and battery tests.</p></div>
+      <div class="person"><b>Nazlican Tarakci</b><div class="d">Computer Engineering</div><p>Human factors, dashboard ergonomics, usability test and safety checklist.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="gut"><div class="in">
+  <p><a href="index.html">Open the team build guide</a> for wiring, firmware and the software file map.</p>
+  <p>WareSync · Team 48 · Interdisciplinary Design Project. Student prototype, not for real warehouse use.</p>
+</div></footer>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function addLog(el, text, cls, max = 40) {
+  const li = document.createElement("li"); li.textContent = text; if (cls) li.className = cls;
+  el.prepend(li); while (el.children.length > max) el.lastChild.remove();
+}
+
+/* =====================================================================
+   MODULE A: fleet simulation (port of fleet_simulation.py, Concept 1)
+   ===================================================================== */
+const sim = (() => {
+  const N = 5, R = 5, LIMIT = 60, SVGNS = "http://www.w3.org/2000/svg";
+  const MOVES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  const cx = c => c % N, cy = c => (c / N) | 0;
+  const md = (a, b) => Math.abs(cx(a) - cx(b)) + Math.abs(cy(a) - cy(b));
+  const U = (c, t) => t * 32 + c;
+  const COL = ["--r1", "--r2", "--r3", "--r4", "--r5"];
+  let rng = mulberry32(48);
+
+  class Heap {
+    constructor() { this.a = []; }
+    get size() { return this.a.length; }
+    less(x, y) { return x.f < y.f || (x.f === y.f && x.t < y.t); }
+    push(n) { const a = this.a; a.push(n); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (this.less(a[i], a[p])) { [a[i], a[p]] = [a[p], a[i]]; i = p; } else break; } }
+    pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && this.less(a[l], a[m])) m = l; if (r < a.length && this.less(a[r], a[m])) m = r; if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; } } return top; }
+  }
+
+  // A* in space and time. A cell must also be empty one step before a robot enters it.
+  function plan([s, p, d], used, parked, lastUse, blocked) {
+    const h = (c, box) => box ? md(c, d) : md(c, p) + md(p, d);
+    const heap = new Heap(), seen = new Set();
+    heap.push({ f: h(s, s === p), t: 0, c: s, box: s === p, prev: null });
+    while (heap.size) {
+      const n = heap.pop();
+      const sk = (n.t * 32 + n.c) * 2 + (n.box ? 1 : 0);
+      if (seen.has(sk)) continue;
+      seen.add(sk);
+      if (n.box && n.c === d && n.t >= (lastUse.has(d) ? lastUse.get(d) : -1)) {
+        const path = []; for (let q = n; q; q = q.prev) path.push(q.c); return path.reverse();
+      }
+      if (n.t >= LIMIT) continue;
+      for (const [dx, dy] of MOVES) {
+        const x = cx(n.c) + dx, y = cy(n.c) + dy;
+        if (x < 0 || y < 0 || x >= N || y >= N) continue;
+        const nx = y * N + x;
+        if (blocked.has(nx) || used.has(U(nx, n.t + 1))) continue;
+        if (nx !== n.c && (used.has(U(nx, n.t)) || used.has(U(n.c, n.t + 1)))) continue;
+        if (parked.has(nx) && n.t + 1 >= parked.get(nx)) continue;
+        const b = n.box || nx === p;
+        heap.push({ f: n.t + 1 + h(nx, b), t: n.t + 1, c: nx, box: b, prev: n });
+      }
+    }
+    return null;
+  }
+
+  function centralPlan(jobs, blocked) {
+    const order = [...Array(R).keys()];
+    for (let tries = 0; tries < 150; tries++) {
+      const used = new Set(), parked = new Map(), lastUse = new Map(), paths = {};
+      let ok = true;
+      for (const r of order) {
+        for (const o of order) if (!(o in paths) && o !== r) used.add(U(jobs[o][0], 0));
+        const p = plan(jobs[r], used, parked, lastUse, blocked);
+        if (!p) { ok = false; break; }
+        paths[r] = p;
+        p.forEach((c, t) => { used.add(U(c, t)); lastUse.set(c, Math.max(lastUse.has(c) ? lastUse.get(c) : -1, t)); });
+        parked.set(p[p.length - 1], p.length - 1);
+      }
+      if (ok) return order.map((_, r) => paths[r]);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    }
+    return null;
+  }
+
+  const squeeze = p => p.map((c, t) => [c, t]).filter(([c, t]) => t === 0 || p[t - 1] !== c);
+  function sample(list, k) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }
+  function connected(blk) {
+    const free = [...Array(N * N).keys()].filter(c => !blk.has(c));
+    const seen = new Set([free[0]]), q = [free[0]];
+    while (q.length) { const c = q.shift(); for (const [dx, dy] of MOVES.slice(1)) { const x = cx(c) + dx, y = cy(c) + dy; const n = y * N + x; if (x >= 0 && y >= 0 && x < N && y < N && !blk.has(n) && !seen.has(n)) { seen.add(n); q.push(n); } } }
+    return seen.size === free.length;
+  }
+
+  // ---- state
+  let blocked, pos, prevPos, jobs, picked, delivered, route, k, visits, step, delay, roundPause, status, waitCell;
+  let stats, running = true, stopped = false, timer = null, speed = 1, hits = [];
+  const opt = { locks: true, lag: true, paths: true };
+
+  function build(planJobs) {
+    const paths = centralPlan(planJobs, blocked);
+    if (!paths) return false;
+    route = paths.map(squeeze);
+    k = route.map(() => 0);
+    visits = new Map();
+    route.forEach((rt, r) => rt.forEach(([c, t], j) => { if (!visits.has(c)) visits.set(c, []); visits.get(c).push([t, r, j]); }));
+    step = 0; delay = 0; roundPause = 0;
+    status = route.map(() => "ready"); waitCell = route.map(() => -1);
+    return true;
+  }
+  function planJobsNow() {
+    return jobs.map((j, i) => delivered[i] ? [pos[i], pos[i], pos[i]] : picked[i] ? [pos[i], pos[i], j[2]] : [pos[i], j[1], j[2]]);
+  }
+  function newTasks(quiet) {
+    const free = [...Array(N * N).keys()].filter(c => !blocked.has(c));
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const picks = sample(free, R), drops = sample(free, R);
+      jobs = pos.map((s, i) => [s, picks[i], drops[i]]);
+      picked = jobs.map(j => j[0] === j[1]);
+      delivered = jobs.map(() => false);
+      if (build(planJobsNow())) {
+        if (!quiet) log("New tasks: " + jobs.map((j, i) => `R${i + 1} ${j[1]}→${j[2]}`).join(", "));
+        return true;
+      }
+    }
+    return false;
+  }
+  function reset() {
+    rng = mulberry32(48);
+    blocked = new Set();
+    pos = sample([...Array(N * N).keys()], R); prevPos = pos.slice();
+    stats = { steps: 0, jobs: 0, hits: 0, rounds: 0, waits: 0, late: 0 };
+    $("simLog").innerHTML = "";
+    newTasks(false);
+    message("");
+    render(true);
+  }
+
+  function tick() {
+    if (stopped) return;
+    if (k.every((v, r) => v === route[r].length - 1)) {
+      if (++roundPause >= 2) { stats.rounds++; log(`Round ${stats.rounds} finished.`, "good"); newTasks(false); }
+      render(); return;
+    }
+    if (step > 150) { log("Round took too long. New tasks.", "bad"); newTasks(false); render(); return; }
+    step++; stats.steps++;
+    const old = k.slice(); prevPos = pos.slice();
+    waitCell = route.map(() => -1);
+    for (let r = 0; r < R; r++) {
+      if (old[r] === route[r].length - 1) { status[r] = delivered[r] ? "done" : "parked"; continue; }
+      const [cell, t] = route[r][old[r] + 1];
+      const late = r === 0 ? delay : 0;
+      if (step < t + late) { status[r] = "slot"; continue; }
+      if (r === 0 && opt.lag && rng() < 0.3) { delay++; stats.late++; status[r] = "late"; continue; }
+      if (opt.locks) {
+        const before = visits.get(cell).filter(([tt, o]) => tt < t && o !== r);
+        if (before.some(([, o, j]) => old[o] <= j)) { status[r] = "lock"; waitCell[r] = cell; stats.waits++; continue; }
+      }
+      k[r]++; status[r] = "move";
+    }
+    pos = route.map((rt, r) => rt[k[r]][0]);
+    for (let r = 0; r < R; r++) {
+      if (!picked[r] && pos[r] === jobs[r][1]) { picked[r] = true; log(`R${r + 1} picked up its pod at cell ${pos[r]}.`); }
+      if (picked[r] && !delivered[r] && k[r] === route[r].length - 1 && pos[r] === jobs[r][2]) { delivered[r] = true; stats.jobs++; log(`R${r + 1} delivered at cell ${pos[r]}.`, "good"); }
+    }
+    hits = [];
+    for (let a = 0; a < R; a++) for (let b = a + 1; b < R; b++) {
+      const same = pos[a] === pos[b];
+      const swap = pos[a] !== prevPos[a] && pos[a] === prevPos[b] && pos[b] === prevPos[a];
+      if (same || swap) { stats.hits++; hits.push(pos[a]); log(`Crash: R${a + 1} and R${b + 1} at cell ${pos[a]}${swap ? " (swap)" : ""}.`, "bad"); }
+    }
+    render();
+  }
+
+  // ---- drawing
+  const gCells = $("gCells"), gTags = $("gTags"), gPaths = $("gPaths"), gBots = $("gBots"), gFx = $("gFx");
+  const P = c => [cx(c) * 100 + 50, cy(c) * 100 + 50];
+  const botEls = [];
+  for (let r = 0; r < R; r++) {
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "bot");
+    g.innerHTML = `<rect x="-28" y="-28" width="56" height="56" rx="10" fill="var(${COL[r]})" stroke="var(--card)" stroke-width="3"/><text text-anchor="middle" y="9">${r + 1}</text><rect class="pod" x="12" y="-36" width="22" height="22" rx="4" fill="var(--orange)" stroke="var(--card)" stroke-width="2.5"/>`;
+    gBots.appendChild(g); botEls.push(g);
+  }
+  function render(instant) {
+    const dur = Math.round(560 / speed);
+    document.getElementById("fleetSvg").style.setProperty("--dur", instant ? "0s" : dur + "ms");
+    let cells = "";
+    for (let c = 0; c < N * N; c++) {
+      const x = cx(c) * 100, y = cy(c) * 100;
+      cells += `<rect class="cell" data-c="${c}" x="${x + 2}" y="${y + 2}" width="96" height="96" rx="6"/><text class="cid" x="${x + 9}" y="${y + 92}">${c}</text>`;
+      if (blocked.has(c)) cells += `<rect class="blk" x="${x + 2}" y="${y + 2}" width="96" height="96" rx="6"/><text class="blkt" x="${x + 50}" y="${y + 55}" text-anchor="middle">Blocked</text>`;
+    }
+    gCells.innerHTML = cells;
+    let tags = "";
+    for (let r = 0; r < R; r++) {
+      const col = `var(${COL[r]})`;
+      if (!picked[r]) { const x = cx(jobs[r][1]) * 100, y = cy(jobs[r][1]) * 100; tags += `<g class="tag"><rect x="${x + 7}" y="${y + 7}" width="30" height="22" rx="5" fill="var(--card)" stroke="${col}" stroke-width="2.5"/><text x="${x + 22}" y="${y + 22}" text-anchor="middle" fill="${col}">P${r + 1}</text></g>`; }
+      if (!delivered[r]) { const x = cx(jobs[r][2]) * 100, y = cy(jobs[r][2]) * 100; tags += `<g class="tag"><rect x="${x + 63}" y="${y + 71}" width="30" height="22" rx="5" fill="${col}"/><text x="${x + 78}" y="${y + 86}" text-anchor="middle" fill="#fff">D${r + 1}</text></g>`; }
+      if (waitCell[r] >= 0) { const x = cx(waitCell[r]) * 100, y = cy(waitCell[r]) * 100; tags += `<rect x="${x + 10}" y="${y + 10}" width="80" height="80" rx="8" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="7 5"/>`; }
+    }
+    gTags.innerHTML = tags;
+    let paths = "";
+    if (opt.paths) for (let r = 0; r < R; r++) {
+      if (k[r] >= route[r].length - 1) continue;
+      const off = (r - 2) * 5;
+      const pts = [pos[r], ...route[r].slice(k[r] + 1).map(([c]) => c)].map(c => { const [x, y] = P(c); return `${x + off},${y + off}`; }).join(" ");
+      paths += `<polyline points="${pts}" fill="none" stroke="var(${COL[r]})" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>`;
+    }
+    gPaths.innerHTML = paths;
+    // robots sharing a cell (only without locks) are drawn side by side
+    const count = {};
+    pos.forEach((c, r) => {
+      const n = count[c] = (count[c] || 0) + 1;
+      const [x, y] = P(c);
+      const shift = n > 1 ? (n - 1) * 16 : 0;
+      botEls[r].style.transform = `translate(${x + shift}px,${y + shift}px)`;
+      botEls[r].querySelector(".pod").style.display = picked[r] && !delivered[r] ? "" : "none";
+    });
+    gFx.innerHTML = hits.map(c => { const [x, y] = P(c); return `<circle class="hit" cx="${x}" cy="${y}" r="20"/><text class="hitt" x="${x}" y="${y - 40}" text-anchor="middle">CRASH</text>`; }).join("");
+    $("stStep").textContent = stats.steps;
+    $("stJobs").textContent = stats.jobs;
+    $("stHits").textContent = stats.hits;
+    $("stHitBox").className = "stat " + (stats.hits ? "bad" : "good");
+    $("stRounds").textContent = stats.rounds;
+    $("stWaits").textContent = stats.waits;
+    $("stLate").textContent = stats.late;
+    const say = r => {
+      if (delivered[r]) return `Delivered at cell ${jobs[r][2]}`;
+      const goal = picked[r] ? `carrying pod to cell ${jobs[r][2]}` : `going to pickup at cell ${jobs[r][1]}`;
+      switch (status[r]) {
+        case "lock": return `Waiting: cell ${waitCell[r]} is locked · ${goal}`;
+        case "late": return `Late this step · ${goal}`;
+        case "slot": return `Waiting for its time slot · ${goal}`;
+        default: return goal[0].toUpperCase() + goal.slice(1);
+      }
+    };
+    $("botList").innerHTML = pos.map((c, r) => `<li><i style="background:var(${COL[r]})">${r + 1}</i><span>${say(r)}</span></li>`).join("");
+  }
+  function log(t, cls) { addLog($("simLog"), `[${String(stats.steps).padStart(3, "0")}] ${t}`, cls); }
+  function message(t, warn) { const m = $("simMsg"); m.textContent = t; m.className = "msg" + (warn ? " warn" : ""); }
+
+  // ---- loop and controls
+  function loop() { clearTimeout(timer); if (running && !stopped) { tick(); timer = setTimeout(loop, 700 / speed); } }
+  function setRunning(v) { running = v; $("simPlay").textContent = v ? "Pause" : "Play"; if (v) { clearTimeout(timer); timer = setTimeout(loop, 250); } else clearTimeout(timer); }
+  $("simPlay").onclick = () => setRunning(!running);
+  $("simStep").onclick = () => { setRunning(false); if (!stopped) tick(); };
+  $("simNew").onclick = () => { if (!newTasks(false)) message("No safe plan for new tasks. Open an aisle.", true); render(); };
+  $("simReset").onclick = () => { reset(); };
+  $("optLocks").onchange = e => { opt.locks = e.target.checked; log(`Cell locks ${opt.locks ? "on" : "OFF"}.`, opt.locks ? "good" : "bad"); };
+  $("optLag").onchange = e => { opt.lag = e.target.checked; };
+  $("optPaths").onchange = e => { opt.paths = e.target.checked; render(true); };
+  $("simSpeed").oninput = e => { speed = +e.target.value; $("simSpeedT").textContent = speed + "×"; };
+  $("simResume").onclick = () => { stopped = false; $("simStopped").classList.remove("on"); log("Resumed by operator.", "good"); setRunning(true); };
+  gCells.addEventListener("click", e => {
+    const el = e.target.closest("[data-c]"); if (!el) return;
+    const c = +el.dataset.c;
+    if (blocked.has(c)) {
+      blocked.delete(c);
+      if (build(planJobsNow())) { log(`Aisle at cell ${c} opened. Paths updated.`); message(""); }
+      render(true); return;
+    }
+    if (pos.includes(c)) return message(`A robot is on cell ${c}.`, true);
+    if (jobs.some((j, i) => (!picked[i] && j[1] === c) || (!delivered[i] && j[2] === c))) return message(`Cell ${c} is a pickup or drop cell.`, true);
+    if (blocked.size >= 6) return message("At most 6 blocked aisles in this demo.", true);
+    const trial = new Set(blocked); trial.add(c);
+    if (!connected(trial)) return message(`Blocking cell ${c} would cut the floor in two.`, true);
+    blocked.add(c);
+    if (!build(planJobsNow())) { blocked.delete(c); build(planJobsNow()); return message(`No safe plan with cell ${c} blocked.`, true); }
+    log(`Aisle at cell ${c} blocked. Paths updated.`, "bad"); message(`Cell ${c} blocked. The planner found new paths around it.`);
+    render(true);
+  });
+
+  reset();
+  setRunning(true);
+  return {
+    stop() { stopped = true; clearTimeout(timer); $("simStopped").classList.add("on"); log("STOP pressed. Fleet paused.", "bad"); render(); }
+  };
+})();
+
+/* =====================================================================
+   MODULE B: robot model (DriveOverWiFi behaviour)
+   ===================================================================== */
+const robot = (() => {
+  const SIZE = 150, CELL = 30, V = 25, W = 120 * Math.PI / 180, NUDGE_V = 10, NUDGE_W = 80 * Math.PI / 180;
+  const TIMEOUT = 500, REPEAT = 200, LIFT_DOWN = 90, LIFT_UP = 70, LEVER = 40; // 20° on a 40 mm lever = 13.7 mm
+  const floor = $("floor"), fctx = floor.getContext("2d"), cam = $("cam"), cctx = cam.getContext("2d");
+  const bot = { x: 15, y: 75, th: 0, v: 0, w: 0, driving: false, nudgeEnd: 0, last: -1e9, mode: "stopped", servo: LIFT_DOWN, target: LIFT_DOWN, acc: 0 };
+  const pod = { x: 75, y: 75, th: 0, carried: false };
+  let goal = 17, delivered = 0, seq = 0, wifi = true, confirmed = null, reading = null, camAcc = 0, prevLift = 0;
+  const rtts = [];
+  const rlog = $("rLog");
+
+  // marker bit pattern (illustration only, not real ArUco codes)
+  const bits = id => { const r = mulberry32(id * 977 + 13); return Array.from({ length: 16 }, () => r() < 0.5); };
+  const BITS = Array.from({ length: 25 }, (_, i) => bits(i));
+  const centre = id => [(id % 5) * CELL + 15, ((id / 5) | 0) * CELL + 15];
+  const cellAt = (x, y) => (x < 0 || y < 0 || x >= SIZE || y >= SIZE) ? null : ((y / CELL) | 0) * 5 + ((x / CELL) | 0);
+  const liftMM = () => LEVER * Math.sin((LIFT_DOWN - bot.servo) * Math.PI / 180);
+
+  function newGoal() {
+    const here = cellAt(pod.x, pod.y);
+    do { goal = Math.floor(Math.random() * 25); } while (goal === here);
+    $("taskText").textContent = pod.carried ? `Carry the pod to cell ${goal}` : `Pick up the pod, carry it to cell ${goal}`;
+  }
+
+  // ---- firmware
+  function apply(c, now) {
+    bot.last = now;
+    const stop = why => { bot.v = 0; bot.w = 0; bot.driving = false; bot.nudgeEnd = 0; bot.mode = why; };
+    switch (c) {
+      case "F": Object.assign(bot, { v: V, w: 0, driving: true, nudgeEnd: 0, mode: "forward" }); break;
+      case "B": Object.assign(bot, { v: -V, w: 0, driving: true, nudgeEnd: 0, mode: "back" }); break;
+      case "L": Object.assign(bot, { v: 0, w: -W, driving: true, nudgeEnd: 0, mode: "spin left" }); break;
+      case "R": Object.assign(bot, { v: 0, w: W, driving: true, nudgeEnd: 0, mode: "spin right" }); break;
+      case "NF": Object.assign(bot, { v: NUDGE_V, w: 0, driving: true, nudgeEnd: now + 100, mode: "nudge" }); break;
+      case "NB": Object.assign(bot, { v: -NUDGE_V, w: 0, driving: true, nudgeEnd: now + 100, mode: "nudge" }); break;
+      case "NL": Object.assign(bot, { v: 0, w: -NUDGE_W, driving: true, nudgeEnd: now + 50, mode: "nudge" }); break;
+      case "NR": Object.assign(bot, { v: 0, w: NUDGE_W, driving: true, nudgeEnd: now + 50, mode: "nudge" }); break;
+      case "U": bot.target = LIFT_UP; return "lift going up";
+      case "D": bot.target = LIFT_DOWN; return "lift going down";
+      default: stop("stopped");
+    }
+    return bot.mode;
+  }
+  // ---- network model: 25–40 ms each way
+  function send(c) {
+    const id = ++seq, t0 = performance.now();
+    if (!wifi) { addLog(rlog, `#${id} ${c} → no answer (Wi-Fi off)`, "bad", 30); return; }
+    setTimeout(() => {
+      const state = apply(c, performance.now());
+      setTimeout(() => {
+        const rtt = performance.now() - t0;
+        rtts.push(rtt); if (rtts.length > 100) rtts.shift();
+        const s = rtts.slice().sort((a, b) => a - b);
+        $("rRtt").textContent = `${rtt.toFixed(0)} ms (95% under ${s[Math.floor(s.length * 0.95)].toFixed(0)} ms)`;
+        if (c !== "F" && c !== "B" && c !== "L" && c !== "R" || id % 3 === 0) addLog(rlog, `#${id} ${c} → ${state} · ${rtt.toFixed(0)} ms`, null, 30);
+      }, 25 + Math.random() * 15);
+    }, 25 + Math.random() * 15);
+  }
+
+  // ---- hold to drive
+  let held = null, rep = null;
+  function hold(c, btn) {
+    if (held === c) return;
+    release(true);
+    held = c; if (btn) btn.classList.add("held");
+    send(c); rep = setInterval(() => send(c), REPEAT);
+  }
+  function release(silent) {
+    if (!held) return;
+    clearInterval(rep); rep = null;
+    document.querySelectorAll(".pad .held").forEach(b => b.classList.remove("held"));
+    held = null; if (!silent) send("S");
+  }
+  document.querySelectorAll("[data-hold]").forEach(b => {
+    b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); hold(b.dataset.hold, b); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => b.addEventListener(ev, () => release()));
+    b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); hold(b.dataset.hold, b); } });
+    b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") release(); });
+    b.addEventListener("contextmenu", e => e.preventDefault());
+  });
+  document.querySelectorAll("#robot [data-tap]").forEach(b => b.addEventListener("click", () => { if (b.dataset.tap === "S") release(true); send(b.dataset.tap); }));
+  $("arrived").onclick = () => {
+    const c = cellAt(bot.x, bot.y);
+    confirmed = { id: c, by: "operator" };
+    addLog(rlog, `Arrived pressed → dashboard cell ${c}`, "good", 30);
+  };
+  $("wifi").onchange = e => { wifi = e.target.checked; addLog(rlog, wifi ? "Wi-Fi back" : "Wi-Fi lost: commands no longer arrive", wifi ? "good" : "bad", 30); };
+  const KEYMAP = { ArrowUp: "F", ArrowDown: "B", ArrowLeft: "L", ArrowRight: "R" };
+  const NUDGEMAP = { ArrowUp: "NF", ArrowDown: "NB", ArrowLeft: "NL", ArrowRight: "NR" };
+  const area = $("robot");
+  area.addEventListener("keydown", e => {
+    if (e.target.matches("input")) return;
+    if (KEYMAP[e.key]) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) send(NUDGEMAP[e.key]); else hold(KEYMAP[e.key], null); }
+    else if (e.key === " " && e.target === floor) { e.preventDefault(); release(true); send("S"); }
+    else if (e.key === "u" || e.key === "U") send("U");
+    else if (e.key === "j" || e.key === "J") send("D");
+    else if (e.key === "a" || e.key === "A") $("arrived").click();
+  });
+  area.addEventListener("keyup", e => { if (KEYMAP[e.key] && held === KEYMAP[e.key]) release(); });
+  floor.addEventListener("pointerdown", () => floor.focus());
+
+  // ---- physics + camera
+  function update(dt, now) {
+    if (bot.nudgeEnd && now >= bot.nudgeEnd) { bot.v = 0; bot.w = 0; bot.driving = false; bot.nudgeEnd = 0; bot.mode = "stopped"; }
+    if (bot.driving && !bot.nudgeEnd && now - bot.last > TIMEOUT) {
+      bot.v = 0; bot.w = 0; bot.driving = false; bot.mode = "timeout stop";
+      addLog(rlog, "No command for 0.5 s → wheels stopped (safety timeout)", "bad", 30);
+    }
+    bot.th += bot.w * dt;
+    bot.x = Math.min(SIZE - 6, Math.max(6, bot.x + bot.v * Math.cos(bot.th) * dt));
+    bot.y = Math.min(SIZE - 6, Math.max(6, bot.y + bot.v * Math.sin(bot.th) * dt));
+    bot.acc += dt * 1000;
+    while (bot.acc >= 15) { bot.acc -= 15; if (bot.servo !== bot.target) bot.servo += Math.sign(bot.target - bot.servo); }
+    const lift = liftMM();
+    const tipX = bot.x + (9 + 5) * Math.cos(bot.th), tipY = bot.y + (9 + 5) * Math.sin(bot.th);
+    if (!pod.carried && prevLift === 0 && lift > 0 && Math.hypot(tipX - pod.x, tipY - pod.y) < 5) {
+      pod.carried = true; addLog(rlog, "Lever under the pod loop → pod lifted", "good", 30);
+      $("taskText").textContent = `Carry the pod to cell ${goal}`;
+    }
+    if (pod.carried) { pod.x = tipX; pod.y = tipY; pod.th = bot.th; }
+    if (pod.carried && lift === 0) {
+      pod.carried = false;
+      const c = cellAt(pod.x, pod.y);
+      if (c === goal) { delivered++; $("taskDone").textContent = `${delivered} delivered`; addLog(rlog, `Pod put down in cell ${c}. Delivered!`, "good", 30); newGoal(); }
+      else { addLog(rlog, `Pod put down in cell ${c}`, null, 30); $("taskText").textContent = `Pick up the pod, carry it to cell ${goal}`; }
+    }
+    prevLift = lift;
+    camAcc += dt * 1000;
+    if (camAcc >= 200) { camAcc = 0; readMarker(); }
+  }
+  function toRobot(px, py) { const dx = px - bot.x, dy = py - bot.y, c = Math.cos(bot.th), s = Math.sin(bot.th); return [dx * c + dy * s, -dx * s + dy * c]; }
+  function readMarker() {
+    reading = null;
+    const c0 = cellAt(bot.x, bot.y);
+    for (let id = 0; id < 25; id++) {
+      const [mx, my] = centre(id);
+      if (Math.hypot(mx - bot.x, my - bot.y) > 12) continue;
+      const ok = [[-2, -2], [2, -2], [2, 2], [-2, 2]].every(([ax, ay]) => { const [f, r] = toRobot(mx + ax, my + ay); return Math.abs(r) < 7.2 && Math.abs(f) < 5.3; });
+      if (ok) { reading = { id, dx: bot.x - mx, dy: bot.y - my }; confirmed = { id, by: "marker" }; }
+    }
+    void c0;
+  }
+
+  // ---- drawing
+  function sizeCanvas() {
+    const r = floor.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    floor.width = Math.round(r.width * d); floor.height = Math.round(r.width * d);
+  }
+  function drawMarker(ctx, id, x, y, s, ink, paper) {
+    // 6 × 6 blocks: black border + 4 × 4 bits
+    const b = s / 6;
+    ctx.fillStyle = ink; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    ctx.fillStyle = paper;
+    BITS[id].forEach((on, i) => { if (on) ctx.fillRect(x - s / 2 + b * (1 + i % 4), y - s / 2 + b * (1 + ((i / 4) | 0)), b, b); });
+  }
+  function drawFloorScene(ctx, colors, labels) {
+    ctx.fillStyle = colors.floor; ctx.fillRect(0, 0, SIZE, SIZE);
+    // goal cell
+    const gx = (goal % 5) * CELL, gy = ((goal / 5) | 0) * CELL;
+    ctx.fillStyle = colors.goalFill; ctx.fillRect(gx, gy, CELL, CELL);
+    if (confirmed && labels) {
+      const qx = (confirmed.id % 5) * CELL, qy = ((confirmed.id / 5) | 0) * CELL;
+      ctx.strokeStyle = colors.blue; ctx.lineWidth = 1.4; ctx.setLineDash([2, 1.5]); ctx.strokeRect(qx + 1.5, qy + 1.5, CELL - 3, CELL - 3); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = colors.tape; ctx.lineWidth = 1.2;
+    for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, SIZE); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(SIZE, i * CELL); ctx.stroke(); }
+    for (let id = 0; id < 25; id++) { const [mx, my] = centre(id); drawMarker(ctx, id, mx, my, 4, "#111", "#fff"); }
+    if (labels) {
+      ctx.font = "600 3.6px Inter, sans-serif"; ctx.fillStyle = colors.soft; ctx.textAlign = "left";
+      for (let id = 0; id < 25; id++) ctx.fillText(String(id), (id % 5) * CELL + 1.8, ((id / 5) | 0) * CELL + 5);
+      ctx.fillStyle = colors.green; ctx.font = "700 3.8px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("DROP HERE", gx + CELL / 2, gy + CELL - 2.5);
+    }
+    // pod
+    ctx.save(); ctx.translate(pod.x, pod.y); ctx.rotate(pod.th);
+    ctx.fillStyle = colors.podFill; ctx.strokeStyle = colors.orange; ctx.lineWidth = 0.8;
+    ctx.fillRect(-5, -5, 10, 10); ctx.strokeRect(-5, -5, 10, 10);
+    ctx.beginPath(); ctx.arc(-5, 0, 1.6, Math.PI / 2, -Math.PI / 2); ctx.stroke();
+    ctx.restore();
+  }
+  function colors() {
+    return { floor: css("--floor"), tape: css("--tape"), soft: css("--soft"), blue: css("--blue"), green: css("--green"), orange: css("--orange"), ink: css("--ink"), red: css("--red"),
+      goalFill: css("--green") + "33", podFill: css("--orange") + "55" };
+  }
+  function drawFloor(col) {
+    const s = floor.width / SIZE;
+    fctx.setTransform(s, 0, 0, s, 0, 0);
+    drawFloorScene(fctx, col, true);
+    // robot (origin = wheel axle = camera)
+    fctx.save(); fctx.translate(bot.x, bot.y); fctx.rotate(bot.th);
+    fctx.fillStyle = "rgba(0,0,0,.18)"; fctx.fillRect(-14.5, -6.5, 20, 14);
+    fctx.fillStyle = "#1c2233"; fctx.strokeStyle = col.ink; fctx.lineWidth = 0.5;
+    fctx.beginPath(); fctx.roundRect ? fctx.roundRect(-15, -7, 20, 14, 2) : fctx.rect(-15, -7, 20, 14); fctx.fill(); fctx.stroke();
+    fctx.fillStyle = "#2e7d5b"; fctx.fillRect(-13.5, -4.5, 6, 9); // battery at rear
+    fctx.fillStyle = "#b32020"; fctx.fillRect(-6.5, -3.5, 4.5, 7); // L298N
+    fctx.fillStyle = "#0b0b0b"; fctx.fillRect(-3.25, -9.8, 6.5, 2.6); fctx.fillRect(-3.25, 7.2, 6.5, 2.6); // wheels
+    fctx.fillStyle = "#ddd"; fctx.beginPath(); fctx.arc(-13, 0, 1.4, 0, 7); fctx.fill(); // caster
+    fctx.fillStyle = "#4b6cff"; fctx.beginPath(); fctx.arc(0, 0, 1.6, 0, 7); fctx.fill(); // camera
+    fctx.strokeStyle = liftMM() > 0 ? col.blue : "#9aa3ad"; fctx.lineWidth = 1.3; fctx.lineCap = "round";
+    fctx.beginPath(); fctx.moveTo(5, 0); fctx.lineTo(9, 0); fctx.stroke(); // lever
+    fctx.fillStyle = "#fff"; fctx.beginPath(); fctx.moveTo(4, 0); fctx.lineTo(1.5, -2); fctx.lineTo(1.5, 2); fctx.fill(); // front arrow
+    fctx.restore();
+    // camera field of view
+    fctx.save(); fctx.translate(bot.x, bot.y); fctx.rotate(bot.th);
+    fctx.strokeStyle = reading ? col.green : col.blue; fctx.lineWidth = 0.4; fctx.setLineDash([1.2, 1]);
+    fctx.strokeRect(-5.6, -7.5, 11.25, 15); fctx.restore(); fctx.setLineDash([]);
+  }
+  function drawCam(col) {
+    const k = 320 / 15;
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.fillStyle = col.floor; cctx.fillRect(0, 0, 320, 240);
+    cctx.setTransform(k, 0, 0, k, 160, 120);
+    cctx.rotate(-bot.th - Math.PI / 2);
+    cctx.translate(-bot.x, -bot.y);
+    drawFloorScene(cctx, col, false);
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.strokeStyle = "rgba(255,255,255,.5)"; cctx.lineWidth = 1;
+    cctx.beginPath(); cctx.moveTo(150, 120); cctx.lineTo(170, 120); cctx.moveTo(160, 110); cctx.lineTo(160, 130); cctx.stroke();
+    cctx.font = "600 15px Inter, sans-serif"; cctx.textAlign = "left";
+    if (wifi) {
+      cctx.fillStyle = reading ? "#1f9d55" : "rgba(0,0,0,.6)"; cctx.fillRect(8, 8, reading ? 120 : 150, 26);
+      cctx.fillStyle = "#fff"; cctx.fillText(reading ? `Marker ${reading.id}` : "No marker in view", 16, 26);
+    } else {
+      cctx.fillStyle = "rgba(0,0,0,.75)"; cctx.fillRect(0, 0, 320, 240);
+      cctx.fillStyle = "#fff"; cctx.textAlign = "center"; cctx.fillText("No pictures: Wi-Fi lost", 160, 126);
+    }
+  }
+  function readout(now) {
+    $("rState").textContent = bot.mode;
+    $("rState").style.color = bot.mode === "timeout stop" ? css("--red") : "";
+    const since = now - bot.last;
+    $("rSince").textContent = bot.last < 0 ? "–" : since < 10000 ? (since / 1000).toFixed(2) + " s" : "> 10 s";
+    $("rBar").style.width = Math.min(100, since / TIMEOUT * 100) + "%";
+    $("rBar").style.background = bot.mode === "timeout stop" ? css("--red") : since > TIMEOUT ? css("--line") : css("--orange");
+    $("rCell").textContent = confirmed ? `${confirmed.id} (${confirmed.by === "marker" ? "camera read the marker" : "operator pressed Arrived"})` : "not confirmed yet";
+    if (reading && wifi) {
+      const d = Math.hypot(reading.dx, reading.dy);
+      let a = ((bot.th * 180 / Math.PI) % 90 + 90) % 90; a = Math.min(a, 90 - a);
+      $("rOff").textContent = `${d.toFixed(1)} cm, ${a.toFixed(1)}° off the grid`;
+      const ok = d <= 2.5 && a <= 5;
+      $("rR2").innerHTML = ok ? `<span class="chipok y">yes, within ±2.5 cm and ±5°</span>` : `<span class="chipok n">not yet: nudge to centre</span>`;
+    } else { $("rOff").textContent = "–"; $("rR2").innerHTML = `<span class="chipok n">no marker</span>`; }
+    const lift = liftMM();
+    $("rLift").textContent = `${lift === 0 ? "down" : bot.servo === LIFT_UP ? "up" : "moving"}, ${lift.toFixed(1)} mm${pod.carried ? " · carrying the pod" : ""}`;
+    $("rSpeed").textContent = (Math.abs(bot.v) / 100).toFixed(2) + " m/s";
+  }
+
+  let lastT = performance.now(), col = colors(), colAt = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    update(dt, now);
+    if (now - colAt > 1000) { col = colors(); colAt = now; }
+    drawFloor(col); drawCam(col); readout(now);
+    requestAnimationFrame(frame);
+  }
+  sizeCanvas(); addEventListener("resize", sizeCanvas);
+  newGoal();
+  requestAnimationFrame(frame);
+  return { stop() { release(true); send("S"); } };
+})();
+
+$("stopAll").onclick = () => { sim.stop(); robot.stop(); };
+
+/* =====================================================================
+   STOP timing (R7)
+   ===================================================================== */
+(() => {
+  const CASES = {
+    stop: { nodes: [["Web page", "phone or Mac"], ["Mac server", "checks, forwards"], ["Robot firmware", "ESP32-S3"], ["Wheels", "L298N + motors"]],
+      steps: [["Page → Mac server", 30, 0, "--blue"], ["Server checks the command", 10, 1, "--r4"], ["Mac → robot over Wi-Fi", 30, 1, "--blue"], ["Firmware sets the wheels off", 20, 2, "--r5"], ["Wheels spin down", 200, 3, "--orange"]] },
+    wifi: { nodes: [["Web page", "last command sent"], ["Mac server", "no longer reachable"], ["Robot firmware", "counts 0.5 s"], ["Wheels", "L298N + motors"]],
+      steps: [["No command arrives for 0.5 s", 500, 2, "--r5"], ["Wheels spin down", 200, 3, "--orange"]] }
+  };
+  let cur = "stop", anim = null;
+  function draw() {
+    const c = CASES[cur];
+    $("lane").innerHTML = c.nodes.map(([b, s], i) => `<div class="node" data-n="${i}"><b>${b}</b><span>${s}</span></div>`).join("");
+    let x = 0;
+    $("track").querySelectorAll(".seg").forEach(e => e.remove());
+    c.steps.forEach(([t, ms, , v]) => { const d = document.createElement("div"); d.className = "seg"; d.style.left = x / 10 + "%"; d.style.width = ms / 10 + "%"; d.style.background = `var(${v})`; d.textContent = ms >= 60 ? ms + " ms" : ""; $("track").prepend(d); x += ms; });
+    $("pathSteps").innerHTML = c.steps.map(([t, ms]) => `<li><span>${t}</span><b>${ms} ms</b></li>`).join("") + `<li style="border-top:1px solid var(--line);border-radius:0"><span>Total</span><b>${x} ms</b></li>`;
+    set(0);
+  }
+  function set(ms) {
+    const c = CASES[cur]; $("cur").style.left = `calc(${Math.min(ms, 1000) / 10}% - 1px)`;
+    $("pathMs").textContent = Math.round(ms) + " ms";
+    $("pathCm").textContent = (25 * ms / 1000).toFixed(1) + " cm";
+    let acc = 0, idx = -1;
+    c.steps.forEach(([, d], i) => { if (ms > acc) idx = i; acc += d; });
+    $("pathSteps").querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === idx && ms > 0));
+    $("lane").querySelectorAll(".node").forEach(n => n.classList.toggle("on", idx >= 0 && +n.dataset.n === c.steps[idx][2]));
+  }
+  function play() {
+    cancelAnimationFrame(anim);
+    const total = CASES[cur].steps.reduce((a, s) => a + s[1], 0), t0 = performance.now(), slow = 4;
+    const f = now => { const ms = Math.min(total, (now - t0) / slow); set(ms); if (ms < total) anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f);
+  }
+  document.querySelectorAll("[data-case]").forEach(b => b.onclick = () => {
+    cur = b.dataset.case; document.querySelectorAll("[data-case]").forEach(x => x.setAttribute("aria-pressed", x === b)); cancelAnimationFrame(anim); draw();
+  });
+  $("playPath").onclick = play;
+  draw();
+})();
+
+/* =====================================================================
+   Decision matrix with weight sliders
+   ===================================================================== */
+(() => {
+  const C = [["Fleet planning (R1, R10)", 25, 5, 3], ["Easy to build by Week 11", 20, 3, 2], ["Correct position (R2)", 15, 3, 1], ["Safe control (R7, R8, R12)", 10, 4, 3], ["Easy to use (R5)", 10, 4, 2], ["Low cost (R9)", 10, 3, 3], ["Works without host or good light", 10, 2, 4]];
+  const PRESETS = [["Our weights", [25, 20, 15, 10, 10, 10, 10]], ["All equal", [14.3, 14.3, 14.3, 14.3, 14.3, 14.3, 14.3]], ["Build speed first", [15, 40, 5, 10, 10, 10, 10]], ["Cost first", [15, 10, 15, 10, 10, 30, 10]], ["Resilience 40%", [10, 10, 10, 10, 10, 10, 40]]];
+  const w = C.map(c => c[1]);
+  $("mBody").innerHTML = C.map(([n, , a, b], i) => `<tr><td>${n}</td><td><div style="display:flex;gap:8px;align-items:center"><input type="range" min="0" max="50" step="0.1" value="${w[i]}" data-i="${i}" aria-label="Weight for ${n}"><span data-w="${i}" style="width:3.2em;text-align:right;font-variant-numeric:tabular-nums"></span></div></td><td class="n"><b>${a}</b></td><td class="n">${b}</td></tr>`).join("");
+  $("presets").innerHTML = PRESETS.map(([n], i) => `<button class="chip" type="button" data-p="${i}" aria-pressed="${i === 0}">${n}</button>`).join("");
+  function calc() {
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    let t1 = 0, t2 = 0;
+    C.forEach(([, , a, b], i) => { t1 += a * w[i] / sum; t2 += b * w[i] / sum; document.querySelector(`[data-w="${i}"]`).textContent = (w[i] / sum * 100).toFixed(1) + "%"; });
+    $("t1v").textContent = t1.toFixed(2); $("t2v").textContent = t2.toFixed(2);
+    $("t1m").style.width = t1 / 5 * 100 + "%"; $("t2m").style.width = t2 / 5 * 100 + "%";
+    const d = Math.abs(t1 - t2) < 0.005;
+    $("t1").classList.toggle("win", t1 > t2 + 0.004); $("t2").classList.toggle("win", t2 > t1 + 0.004);
+    $("wSum").textContent = d ? "Tie: both concepts score the same with these weights." : `${t1 > t2 ? "Concept 1" : "Concept 2"} wins by ${Math.abs(t1 - t2).toFixed(2)}. Weights are scaled to add up to 100%.`;
+  }
+  $("mBody").addEventListener("input", e => { if (e.target.dataset.i) { w[+e.target.dataset.i] = +e.target.value; document.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", "false")); calc(); } });
+  $("presets").addEventListener("click", e => {
+    const b = e.target.closest("[data-p]"); if (!b) return;
+    PRESETS[+b.dataset.p][1].forEach((v, i) => { w[i] = v; document.querySelector(`input[data-i="${i}"]`).value = v; });
+    document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); calc();
+  });
+  calc();
+})();
+
+/* =====================================================================
+   Requirements
+   ===================================================================== */
+(() => {
+  const REQ = [
+    ["R1", "Must", "Virtual robots never collide.", "0 collisions in 20 runs, 5 robots, 5 × 5 grid", "Passed in simulation", "ok", "#fleet"],
+    ["R2", "Should", "The real robot stops centred on its cell.", "±2.5 cm and ±5° in 48 of 50 moves", "Passes on paper with nudges (1.6× angle margin)", "mid", "#robot"],
+    ["R3", "Must", "Messages are fast and the dashboard shows the right cell.", "≤ 150 ms for 95% of 1,000 messages", "Passes on paper (90 ms)", "mid", "#robot"],
+    ["R4", "Must", "The lever lifts, carries and puts down a pod.", "150 g lifted ≥ 10 mm, 3 cells, 19 of 20 trials", "Marginal: 2.9× stall torque, bench test", "mid", "#robot"],
+    ["R5", "Should", "A new user can spot a blocked aisle, change a task and press STOP.", "8 of 10 volunteers in ≤ 10 s", "Planned usability test", "todo", "#fleet"],
+    ["R6", "Must", "Runs on battery with no reset.", "≥ 30 min, 0 resets", "Passes on paper (156 min)", "mid", null],
+    ["R7", "Must", "Wheels stop after STOP, button release or Wi-Fi loss.", "≤ 1.0 s in 10 of 10 trials each", "Passes on paper (≤ 0.7 s)", "mid", "#safety"],
+    ["R8", "Must", "Works from a phone and from a Mac.", "All commands 5 of 5 on each", "Robot page and dashboard built for both; 5 of 5 test to run", "mid", "#robot"],
+    ["R9", "Should", "Total prototype cost stays low.", "≤ 3,000 TL", "Passed: 2,851.63 TL", "ok", "#cost"],
+    ["R10", "Must", "All 5 virtual robots finish without deadlock.", "20 of 20 runs finished", "Passed in simulation", "ok", "#fleet"],
+    ["R11", "Could", "The robot follows grid lines by itself.", "3 cells with no manual input", "Stretch goal", "todo", null],
+    ["R12", "Must", "Meets lab electrical and mechanical safety.", "≤ 12 V, 3 A fuse, switch, ≤ 0.25 m/s, label", "Passes by design; checklist before floor tests", "mid", null]
+  ];
+  let f = "All";
+  $("reqChips").innerHTML = ["All", "Must", "Should", "Could"].map(p => `<button class="chip" type="button" data-f="${p}" aria-pressed="${p === f}">${p}${p === "All" ? "" : ` (${REQ.filter(r => r[1] === p).length})`}</button>`).join("");
+  function draw() {
+    $("reqList").innerHTML = REQ.filter(r => f === "All" || r[1] === f).map(([id, pr, t, tg, st, sc, link]) =>
+      `<article class="req"><header><b>${id}</b><span class="prio ${pr}">${pr}</span></header><p>${t}</p><div class="tgt">Target: ${tg}</div><div class="stt ${sc}">${st}</div>${link ? `<a href="${link}">Try it on this page →</a>` : ""}</article>`).join("");
+  }
+  $("reqChips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; f = b.dataset.f; $("reqChips").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  draw();
+})();
+
+/* =====================================================================
+   Budget
+   ===================================================================== */
+(() => {
+  const fmt = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function draw() {
+    const ir = $("optIR").checked ? 100 : 0, have = 2065.01, buy = 786.62, total = have + buy + ir, max = 3000;
+    $("budget").innerHTML = `<i style="width:${have / max * 100}%;background:var(--green)" title="Parts we have">Have ${fmt(have)}</i><i style="width:${buy / max * 100}%;background:var(--orange)" title="Parts to buy">Buy ${fmt(buy)}</i>` + (ir ? `<i style="width:${ir / max * 100}%;background:var(--r4)" title="IR sensors">IR</i>` : "");
+    $("bTotal").textContent = fmt(total) + " TL";
+    $("bLeft").textContent = fmt(max - total) + " TL";
+  }
+  $("optIR").onchange = draw; draw();
+})();
+})();
+</script>
+</body>
+</html>

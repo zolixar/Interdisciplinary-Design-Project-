@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OV3660 · Camera monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101514;color:#eef2ee;font:16px "Helvetica Neue",sans-serif;display:grid;place-items:center;padding:28px}
+main{width:min(100%,760px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}header{margin-bottom:20px}h1{font-weight:550;font-size:clamp(24px,5vw,36px);letter-spacing:-.05em;margin:0}
+#state{color:#b8d1c0;font-size:14px}.screen{aspect-ratio:4/3;background:#070b0a;border:1px solid #37443d;border-radius:10px;overflow:hidden;display:grid;place-items:center}img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(180deg)}img[hidden]{display:none}
+footer{margin-top:16px;flex-wrap:wrap}#info{color:#bbc4be;font:14px ui-monospace,monospace}button{font:inherit;background:#d9efcb;color:#122216;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}
+</style>
+<main><header><h1>Camera monitor</h1><span id="state" role="status">Connecting</span></header>
+<div class="screen"><img id="picture" hidden alt="Live view from the OV3660 camera"></div>
+<footer><span id="info">OV3660 · USB</span><button id="toggle">Pause feed</button></footer></main>
+<script>
+const picture = document.querySelector('#picture');
+const state = document.querySelector('#state');
+const info = document.querySelector('#info');
+const toggle = document.querySelector('#toggle');
+const interval = 1000 / 15;
+const queue = [];
+let controller, displayedURL, nextTick, samples = [], lastReport = 0;
+
+function clearQueue() {
+  while (queue.length) URL.revokeObjectURL(queue.shift().src);
+  nextTick = undefined;
+  samples = [];
+  lastReport = 0;
+}
+
+function render(now) {
+  requestAnimationFrame(render);
+  if (nextTick === undefined) {
+    if (queue.length < 2) return;
+    nextTick = now;
+  }
+  if (now < nextTick) return;
+  nextTick += (Math.floor((now - nextTick) / interval) + 1) * interval;
+  if (!queue.length) return;
+  const frame = queue.shift();
+  picture.src = frame.src;
+  picture.hidden = false;
+  if (displayedURL) URL.revokeObjectURL(displayedURL);
+  displayedURL = frame.src;
+  samples.push(now);
+  while (samples.length > 1 && samples[1] < now - 4000) samples.shift();
+  state.textContent = '● Live';
+  if (now - lastReport >= 500) {
+    let label = 'OV3660 · ' + frame.width + ' × ' + frame.height;
+    if (samples.length > 1) {
+      const fps = (samples.length - 1) * 1000 / (now - samples[0]);
+      label += ' · ' + fps.toFixed(1) + ' fps';
+    }
+    info.textContent = label;
+    lastReport = now;
+  }
+}
+
+async function receive(signal) {
+  while (!signal.aborted) {
+    let url;
+    try {
+      const response = await fetch('/frame.jpg', {headers: {'X-Camera-Viewer': '1'}, signal});
+      if (!response.ok) throw new Error(await response.text());
+      url = URL.createObjectURL(await response.blob());
+      const frame = new Image();
+      frame.src = url;
+      await frame.decode();
+      if (signal.aborted) return;
+      if (queue.length === 3) URL.revokeObjectURL(queue.shift().src);
+      queue.push(frame);
+      url = undefined;
+    } catch (error) {
+      if (signal.aborted) return;
+      clearQueue();
+      state.textContent = 'Reconnecting';
+      info.textContent = error.message;
+      picture.hidden = true;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+    }
+  }
+}
+
+function start() {
+  controller = new AbortController();
+  state.textContent = 'Connecting';
+  toggle.textContent = 'Pause feed';
+  receive(controller.signal);
+}
+toggle.onclick = () => {
+  if (!controller) { start(); return; }
+  controller.abort();
+  controller = undefined;
+  clearQueue();
+  state.textContent = 'Paused';
+  toggle.textContent = 'Resume feed';
+};
+requestAnimationFrame(render);
+start();
+</script></html>

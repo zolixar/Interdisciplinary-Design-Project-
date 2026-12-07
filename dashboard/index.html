@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>WareSync Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>WareSync</h1>
+  <div class="pills" aria-live="polite">
+    <span class="pill" id="srvPill"><i></i><b>Server</b> <span>connecting</span></span>
+    <span class="pill" id="robPill"><i></i><b>Robot</b> <span>–</span></span>
+  </div>
+  <button id="stop" class="stop" type="button" aria-label="STOP: stop the robot and pause the simulation">STOP</button>
+</header>
+
+<main class="grid">
+  <!-- ===== Module A: simulation ===== -->
+  <section class="panel" aria-labelledby="simH">
+    <h2 id="simH"><span class="tag">A</span>Fleet simulation <small>5 virtual robots</small></h2>
+    <div class="tools">
+      <button type="button" id="runBtn" class="btn">Pause</button>
+      <button type="button" id="resetBtn" class="btn ghost">New run</button>
+      <button type="button" id="locksBtn" class="btn switch" role="switch" aria-checked="true">Cell locks: <b>On</b></button>
+      <button type="button" id="blockBtn" class="btn switch" role="switch" aria-checked="false">Block aisles: <b>Off</b></button>
+    </div>
+    <div class="stats">
+      <div><span>Step</span><b id="stTick">0</b></div>
+      <div><span>Tasks done</span><b id="stDone">0</b></div>
+      <div><span>Collisions</span><b id="stHits">0</b></div>
+      <div><span>Priority</span><b id="stPrio">–</b></div>
+    </div>
+    <p class="msg" id="simMsg" role="status" hidden></p>
+    <div class="mapbox">
+      <svg id="map" viewBox="0 0 500 500" role="img" aria-label="5 by 5 grid with the virtual robots"></svg>
+      <p class="hint" id="mapHint">Each robot drives to its pickup (P) and then its drop (D). Turn on “Block aisles” and tap a cell to block it.</p>
+    </div>
+    <h3>Tasks</h3>
+    <ul class="tasks" id="tasks"></ul>
+  </section>
+
+  <!-- ===== Module B: real robot ===== -->
+  <section class="panel" aria-labelledby="robH">
+    <h2 id="robH"><span class="tag">B</span>Real robot <small id="robSub">floor camera and controls</small></h2>
+    <p class="msg" id="robMsg" hidden></p>
+    <div class="cam">
+      <img id="cam" alt="Floor camera of the real robot">
+      <span id="camNote">No camera picture yet</span>
+    </div>
+    <dl class="facts">
+      <div><dt>State</dt><dd id="rState">–</dd></div>
+      <div><dt>Lift</dt><dd id="rLift">–</dd></div>
+      <div><dt>Cell</dt><dd id="rCell">–</dd></div>
+      <div><dt>Marker</dt><dd id="rMark">–</dd></div>
+      <div><dt>Round trip</dt><dd id="rRtt">–</dd></div>
+      <div><dt>Link</dt><dd id="rLink">–</dd></div>
+    </dl>
+
+    <h3>Drive <small>hold to move, let go to stop</small></h3>
+    <div class="pad">
+      <span></span><button type="button" class="btn big" data-hold="F">▲<br>Forward</button><span></span>
+      <button type="button" class="btn big" data-hold="L">◀<br>Left</button><span class="padmid">hold</span><button type="button" class="btn big" data-hold="R">▶<br>Right</button>
+      <span></span><button type="button" class="btn big" data-hold="B">▼<br>Back</button><span></span>
+    </div>
+    <h3>Nudge <small>1 cm or about 4°, to centre on a cell</small></h3>
+    <div class="row4">
+      <button type="button" class="btn" data-cmd="NF">Nudge F</button>
+      <button type="button" class="btn" data-cmd="NB">Nudge B</button>
+      <button type="button" class="btn" data-cmd="NL">Nudge L</button>
+      <button type="button" class="btn" data-cmd="NR">Nudge R</button>
+    </div>
+    <h3>Lift</h3>
+    <div class="row2">
+      <button type="button" class="btn" data-cmd="U">Lift up</button>
+      <button type="button" class="btn" data-cmd="D">Lift down</button>
+    </div>
+    <h3>Cell</h3>
+    <div class="row2">
+      <button type="button" class="btn ok" id="arrivedBtn">Arrived</button>
+      <button type="button" class="btn switch" id="placeBtn" role="switch" aria-checked="false">Set cell on map: <b>Off</b></button>
+    </div>
+    <p class="hint">“Arrived” takes the marker the camera sees now. If it sees none, turn on “Set cell on map” and tap the robot's cell.</p>
+    <p class="hint keys">Keyboard: arrow keys drive, space bar is STOP.</p>
+  </section>
+</main>
+
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

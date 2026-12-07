@@ -1,0 +1,11 @@
+# WareSync server. The server itself needs only Python 3.10 or newer (standard library).
+# These two are needed only for the floor markers (server/robot/markers.py,
+# tests/test_markers.py, tools/make_markers.py). Homebrew's Python refuses
+# global installs, so they live in a virtual environment in the project folder.
+# Once, from the project folder:
+#     python3 -m venv .venv
+#     .venv/bin/pip install -r server/requirements.txt
+# Then run the server and the marker scripts with .venv/bin/python instead of python3:
+#     .venv/bin/python server/main.py --robot 192.168.4.1
+opencv-python>=4.7
+numpy

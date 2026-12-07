@@ -1,0 +1,10 @@
+# Made by the server and the tests: copy what you need into the report, never commit
+logs/
+# Made by tools/make_markers.py
+markers/
+# Photos for tests/test_markers.py can be large; keep them out unless the team agrees
+tests/marker_photos/
+__pycache__/
+# Python virtual environment with OpenCV (make it again with python3 -m venv .venv)
+.venv/
+.DS_Store

@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>WareSync Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: a team build manual, calm and exact
+   IDEA an engineering datasheet + kit assembly manual for one robot
+   PICTURE a large top-down drawing of the finished robot with every part placed and named
+   COLOUR white ground, near-black ink, cobalt title strip and signals, red 7.4 V, orange 5 V
+   TYPE Space Grotesk 600 for titles + Inter for text
+   LAYOUT strip title, then drawing full width with key figures beside it; steps in one column with a sticky step list on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--soft:light-dark(#4a5263,#a7b0c6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbea,#2a3350);--blue:light-dark(#1240e0,#6d8bff);--strip:light-dark(#1240e0,#0f2a9c);--red:light-dark(#d1242f,#ff6b6b);--orange:light-dark(#d06a00,#ffaa4d);--green:light-dark(#137a3f,#4cd38a);--card:light-dark(#ffffff,#10152a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:12px}
+h3{font-size:19px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--blue)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.strip{background:var(--strip);color:#fff;padding-block:calc(env(safe-area-inset-top,0px) + 28px) 26px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.strip .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.strip p{color:#dbe4ff;margin:10px 0 0;font-size:17px}
+.meter{background:rgba(255,255,255,.14);border-radius:10px;padding:12px 16px;min-width:220px}
+.meter b{font:600 28px "Space Grotesk",sans-serif;display:block}
+.meter .bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.top{max-width:1240px;margin:auto;padding-block:26px 10px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.drawing svg{display:block;width:100%;min-width:620px;height:auto}
+.figs{display:grid;gap:10px}
+.fig{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.fig span{display:block;color:var(--soft);font-size:13px}
+.fig b{font:600 24px "Space Grotesk",sans-serif;white-space:nowrap}
+.two{background:var(--zone);border-radius:10px;padding:14px 16px;font-size:15px}
+.two b{display:block;margin-bottom:4px}
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding-block:20px 60px}
+nav.steps{position:sticky;top:16px;align-self:start;font-size:15px}
+nav.steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
+nav.steps li a{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:7px;color:var(--ink);text-decoration:none}
+nav.steps li a:hover{background:var(--zone)}
+nav.steps li a i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 13px "Space Grotesk",sans-serif}
+nav.steps li a.done i{background:var(--green);border-color:var(--green);color:#fff}
+.mobilenav{display:none}
+section.step{border-top:1px solid var(--line);padding-block:34px 10px;scroll-margin-top:12px}
+section.step:first-child{border-top:0;padding-top:4px}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:9px;background:var(--blue);color:#fff;font:700 19px "Space Grotesk",sans-serif;margin-right:12px;vertical-align:middle}
+.lead{font-size:17px;color:var(--soft)}
+ol.do{padding-left:22px;margin:0 0 14px}
+ol.do li{margin-bottom:8px;padding-left:4px}
+.warn{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg));padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.note{border-left:4px solid var(--blue);background:var(--zone);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.warn p,.note p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--zone);white-space:nowrap}
+.pill.buy{background:color-mix(in srgb,var(--orange) 18%,var(--bg))}
+.pill.have{background:color-mix(in srgb,var(--green) 16%,var(--bg))}
+.checks{display:grid;gap:6px;margin:16px 0 8px;padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.checks h4{margin:0 0 4px;font:600 15px "Space Grotesk",sans-serif}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--green)}
+.code{position:relative;margin:10px 0 16px}
+.code pre{margin:0;background:#0b1020;color:#e3e9ff;padding:14px 16px;border-radius:9px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.code button{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;background:#26305a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+.diagram{border:1px solid var(--line);border-radius:10px;padding:10px;margin:14px 0;background:var(--card)}
+.diagram svg{display:block;width:100%;min-width:640px;height:auto}
+.diagram figcaption{font-size:14px;color:var(--soft);padding:6px 4px 0}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .t{font-size:14px}
+svg .s{font-size:12.5px;fill:var(--soft)}
+svg .h{font:600 15px "Space Grotesk",Inter,sans-serif}
+svg .box{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+svg .zone{fill:var(--zone);stroke:var(--line)}
+svg .v74{stroke:var(--red);stroke-width:3.5;fill:none}
+svg .v5{stroke:var(--orange);stroke-width:3;fill:none}
+svg .gnd{stroke:var(--ink);stroke-width:2.5;fill:none}
+svg .sig{stroke:var(--blue);stroke-width:2.2;fill:none}
+svg .lead{stroke:var(--soft);stroke-width:1;fill:none}
+svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+footer{border-top:1px solid var(--line);padding-block:26px 40px;color:var(--soft);font-size:15px}
+footer .in{max-width:1240px;margin:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}nav.steps{display:none}.mobilenav{display:block;margin-bottom:8px}.top{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(auto-fit,minmax(9em,1fr));align-items:start}.two{grid-column:1/-1}}
+@media(max-width:600px){.strip .in{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;flex:none}}
+.mobilenav summary{cursor:pointer;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:8px}
+.mobilenav ol{margin:8px 0 0;padding-left:24px}
+.mobilenav li{padding:3px 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.meter .bar i{transition:none}}
+/* software map */
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.counts .fig b{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.chips span{font-size:14px;color:var(--soft);margin-right:4px}
+.chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 12px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fmap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:10px}
+.tree{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font:14px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
+.tree button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:6px;padding:6px 8px;cursor:pointer;min-height:32px}
+.tree button:hover{background:var(--zone)}
+.tree button.sel{background:color-mix(in srgb,var(--blue) 14%,var(--card));outline:1.5px solid var(--blue)}
+.tree button.dim{opacity:.32}
+.tree .tw{width:12px;flex:none;color:var(--soft);transition:transform .15s}
+.tree .open>.tw{transform:rotate(90deg)}
+.tree .nm{flex:1;overflow-wrap:anywhere}
+.tree .dir .nm{font-weight:700}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.run-esp{background:var(--red)}.run-mac{background:var(--blue)}.run-web{background:var(--orange)}.run-doc{background:var(--soft)}
+.st{font:500 11.5px Inter,sans-serif;padding:1px 7px;border-radius:10px;white-space:nowrap;flex:none}
+.st.have{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green)}
+.st.new{background:color-mix(in srgb,var(--orange) 20%,var(--card));color:var(--orange)}
+.st.upd{background:color-mix(in srgb,var(--blue) 16%,var(--card));color:var(--blue)}
+.st.gen{background:var(--zone);color:var(--soft)}
+.detail{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--card);position:sticky;top:16px}
+.detail h4{font:600 18px "Space Grotesk",sans-serif;margin:0 0 4px;overflow-wrap:anywhere}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:14.5px}
+.detail dt{color:var(--soft)}
+.detail dd{margin:0}
+.detail .link{font:inherit;color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--soft);margin:6px 0 16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:820px){.fmap{grid-template-columns:minmax(0,1fr)}.detail{position:static}.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg .mot{stroke:var(--green);stroke-width:2.5;fill:none}
+svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
+.circ svg{min-width:780px}
+.circ [data-parts]{transition:opacity .15s}
+.circ .off{opacity:.12}
+#circTable tr.off{display:none}
+@media(prefers-reduced-motion:reduce){.circ [data-parts]{transition:none}}
+</style>
+</head>
+<body>
+<header class="strip gut">
+  <div class="in">
+    <div>
+      <h1>WareSync robot build guide</h1>
+      <p>Team 48. Build one real robot that drives and lifts a pod from a phone or Mac, then the 2D simulation of 5 virtual robots. This guide follows the Concept 1 design from Assignment 2.</p>
+    </div>
+    <div class="meter" aria-live="polite"><span>Build progress</span><b id="pct">0%</b><div class="bar"><i id="pctbar"></i></div><span id="pctcount" style="font-size:13px;color:#dbe4ff"></span></div>
+  </div>
+</header>
+
+<div class="top gut">
+  <figure class="drawing" style="margin:0">
+    <div class="scroll">
+    <svg viewBox="0 0 760 480" role="img" aria-labelledby="robotTitle">
+      <title id="robotTitle">Top view of the finished robot: battery and caster at the rear, power parts and motor driver in the middle, ESP32 camera board above the wheel axle, servo lift at the front</title>
+      <!-- floor marker under camera -->
+      <rect x="150" y="95" width="420" height="280" rx="26" class="zone" stroke-width="2"/>
+      <!-- wheels -->
+      <rect x="455" y="58" width="80" height="34" rx="8" fill="var(--ink)"/>
+      <rect x="455" y="378" width="80" height="34" rx="8" fill="var(--ink)"/>
+      <rect x="470" y="96" width="50" height="30" rx="4" fill="#f2c94c" stroke="var(--ink)"/>
+      <rect x="470" y="344" width="50" height="30" rx="4" fill="#f2c94c" stroke="var(--ink)"/>
+      <line x1="495" y1="92" x2="495" y2="378" stroke="var(--soft)" stroke-dasharray="5 5"/>
+      <!-- caster -->
+      <circle cx="180" cy="235" r="15" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="180" cy="235" r="6" fill="var(--soft)"/>
+      <!-- battery -->
+      <rect x="205" y="160" width="110" height="150" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="215" y="172" width="90" height="56" rx="12" fill="#2e7d5b"/><rect x="215" y="242" width="90" height="56" rx="12" fill="#2e7d5b"/>
+      <text x="260" y="205" text-anchor="middle" style="font-size:12px;fill:#fff">18650</text><text x="260" y="275" text-anchor="middle" style="font-size:12px;fill:#fff">18650</text>
+      <!-- switch + fuse -->
+      <rect x="236" y="104" width="44" height="30" rx="5" fill="var(--red)"/><rect x="250" y="110" width="16" height="18" rx="3" fill="#fff"/>
+      <rect x="180" y="108" width="46" height="18" rx="9" fill="var(--card)" stroke="var(--ink)"/><line x1="188" y1="117" x2="218" y2="117" stroke="var(--ink)"/>
+      <!-- BMS -->
+      <rect x="325" y="205" width="30" height="62" rx="3" fill="#3a6ea5"/>
+      <!-- bucks -->
+      <rect x="330" y="110" width="62" height="40" rx="3" fill="#1d4fa8"/><circle cx="350" cy="130" r="9" fill="#c9d4ea"/><rect x="368" y="120" width="12" height="18" fill="#2b2b2b"/>
+      <rect x="330" y="320" width="62" height="40" rx="3" fill="#1d4fa8"/><circle cx="350" cy="340" r="9" fill="#c9d4ea"/><rect x="368" y="330" width="12" height="18" fill="#2b2b2b"/>
+      <!-- L298N -->
+      <rect x="368" y="185" width="82" height="96" rx="4" fill="#b32020"/>
+      <g fill="#111">
+        <rect x="384" y="196" width="50" height="40" rx="2"/>
+        <rect x="388" y="196" width="4" height="40" fill="#555"/><rect x="398" y="196" width="4" height="40" fill="#555"/><rect x="408" y="196" width="4" height="40" fill="#555"/><rect x="418" y="196" width="4" height="40" fill="#555"/><rect x="428" y="196" width="4" height="40" fill="#555"/>
+      </g>
+      <rect x="376" y="250" width="66" height="22" rx="2" fill="#2563c9"/>
+      <!-- breadboard -->
+      <rect x="405" y="292" width="58" height="50" rx="3" fill="#f5f5f0" stroke="var(--ink)"/>
+      <g fill="#bbb"><circle cx="415" cy="302" r="1.6"/><circle cx="423" cy="302" r="1.6"/><circle cx="431" cy="302" r="1.6"/><circle cx="439" cy="302" r="1.6"/><circle cx="447" cy="302" r="1.6"/><circle cx="415" cy="312" r="1.6"/><circle cx="423" cy="312" r="1.6"/><circle cx="431" cy="312" r="1.6"/><circle cx="439" cy="312" r="1.6"/><circle cx="447" cy="312" r="1.6"/><circle cx="415" cy="322" r="1.6"/><circle cx="423" cy="322" r="1.6"/><circle cx="431" cy="322" r="1.6"/><circle cx="439" cy="322" r="1.6"/><circle cx="447" cy="322" r="1.6"/></g>
+      <!-- ESP32 board above axle -->
+      <rect x="462" y="178" width="66" height="112" rx="4" fill="#1b1b1b"/>
+      <rect x="470" y="186" width="50" height="34" rx="2" fill="#9aa3ad"/>
+      <circle cx="495" cy="250" r="15" fill="#333" stroke="#888" stroke-width="3"/><circle cx="495" cy="250" r="6" fill="#4b6cff"/>
+      <!-- servo + lift -->
+      <rect x="548" y="200" width="36" height="70" rx="4" fill="#2b5fd9"/>
+      <circle cx="566" cy="235" r="7" fill="#fff"/>
+      <rect x="566" y="229" width="104" height="12" rx="5" fill="var(--ink)"/>
+      <line x1="580" y1="190" x2="680" y2="190" stroke="var(--soft)" stroke-width="5" stroke-linecap="round"/>
+      <line x1="580" y1="280" x2="680" y2="280" stroke="var(--soft)" stroke-width="5" stroke-linecap="round"/>
+      <rect x="620" y="198" width="120" height="74" rx="6" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="680" y="262" text-anchor="middle" class="s">pod 150 g</text>
+      <!-- leaders + labels: two rows on top (y 22 / 44), two rows below (y 446 / 466) -->
+      <g class="lead"><path d="M203 108 V28"/><path d="M258 104 V50"/><path d="M361 110 V28"/><path d="M420 185 V50"/><path d="M495 178 V28"/><path d="M566 200 V60 H640 V50"/><path d="M180 250 V432"/><path d="M260 310 V432"/><path d="M325 236 H318 V432"/><path d="M361 360 V452"/><path d="M434 342 V432"/><path d="M495 412 V452"/></g>
+      <g class="t">
+        <text x="203" y="22" text-anchor="middle">Fuse 3 A</text>
+        <text x="258" y="44" text-anchor="middle">Power switch</text>
+        <text x="361" y="22" text-anchor="middle">Buck 1 → ESP32</text>
+        <text x="420" y="44" text-anchor="middle">L298N</text>
+        <text x="495" y="22" text-anchor="middle">ESP32-S3 + camera</text>
+        <text x="640" y="44" text-anchor="middle">Servo lift + guides</text>
+        <text x="180" y="446" text-anchor="middle">Caster</text>
+        <text x="260" y="446" text-anchor="middle">2S battery</text>
+        <text x="318" y="446" text-anchor="middle">BMS</text>
+        <text x="361" y="466" text-anchor="middle">Buck 2 → servo</text>
+        <text x="434" y="446" text-anchor="middle">Breadboard</text>
+        <text x="495" y="466" text-anchor="middle">TT motor + wheel</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption style="font-size:14px;color:var(--soft);margin-top:4px">The finished robot from above. Front is to the right. The camera board sits over the wheel axle and looks down at the floor marker.</figcaption>
+  </figure>
+  <div class="figs">
+    <div class="fig"><span>Battery, 2S 2600 mAh</span><b>7.4 V</b></div>
+    <div class="fig"><span>Top speed</span><b>≤ 0.25 m/s</b></div>
+    <div class="fig"><span>Lift a 150 g pod</span><b>≥ 10 mm</b></div>
+    <div class="fig"><span>Stop with no command</span><b>0.5 s</b></div>
+    <div class="fig"><span>Run time</span><b>≥ 30 min</b></div>
+    <div class="two"><b>Two separate tests</b>The 5 virtual robots run in the 2D simulation (R1, R10). The real robot is tested alone for driving, lifting, messages, stopping and battery. No camera above the grid.</div>
+  </div>
+</div>
+
+<div class="wrap gut">
+  <nav class="steps" aria-label="Build steps"><ol id="stepnav"></ol></nav>
+  <main>
+    <details class="mobilenav"><summary>Jump to a step</summary><ol id="stepnav2"></ol></details>
+
+    <section class="step" id="safety" data-title="Before you start">
+      <h2><span class="num">0</span>Before you start</h2>
+      <p class="lead">Read this once as a team. These rules come from the hazard table (H1–H9) and requirement R12.</p>
+      <div class="cols">
+        <div>
+          <h3>Safety rules</h3>
+          <ol class="do">
+            <li>Charge the 18650 cells <b>outside the robot</b>, in the lab charger, and stay near them. Never use a dented or warm cell.</li>
+            <li>Turn the power switch <b>off</b> before you touch wires, wheels or the lever.</li>
+            <li>First motor tests with the <b>wheels in the air</b> on a box. Floor tests only on the floor, never on a table.</li>
+            <li>Motor current never goes through the breadboard or thin jumper wires. Use thick wire for power.</li>
+            <li>Set each 5 V converter with a multimeter <b>before</b> you connect anything to it.</li>
+            <li>Red wire = positive, black wire = ground. Label every power wire.</li>
+            <li>Stick the label “Student prototype. Not for real warehouse use.” on the robot.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Tools</h3>
+          <ol class="do">
+            <li>Multimeter (voltage and current)</li>
+            <li>Small screwdrivers (the converters have a tiny brass screw)</li>
+            <li>Wire stripper, side cutter, heat-shrink or tape</li>
+            <li>Soldering iron for the battery holder and switch wires (or screw terminals)</li>
+            <li>Hot glue, double-sided tape, zip ties</li>
+            <li>Ruler, protractor, kitchen scale, 10 mm gauge block (for the tests)</li>
+            <li>A Mac with Arduino IDE 2 and Python 3, a phone (the robot makes its own Wi-Fi)</li>
+          </ol>
+        </div>
+      </div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s0a"><span>Everyone has read the safety rules.</span></label>
+        <label><input type="checkbox" data-k="s0b"><span>The instructor confirmed the consent form for the 10-volunteer test (R5).</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="parts" data-title="Parts">
+      <h2><span class="num">1</span>Get the parts</h2>
+      <p class="lead">Prices from the Assignment 2 bill of materials. Full prototype: <b>2,851.63 TL</b>, under the 3,000 TL limit (R9).</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Part</th><th>Qty</th><th>Status</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Part">ESP32-S3 N16R8 board + OV3660 camera</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Brain, Wi-Fi and floor camera</td></tr>
+          <tr><td data-l="Part">2WD chassis kit (plate, 2 TT motors, wheels, caster)</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Body and drive</td></tr>
+          <tr><td data-l="Part">L298N motor driver</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Turns ESP32 signals into motor power</td></tr>
+          <tr><td data-l="Part">MG90S metal-gear servo</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Moves the lift lever</td></tr>
+          <tr><td data-l="Part">BB-801 breadboard</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Signal wires and the two pull-down resistors</td></tr>
+          <tr><td data-l="Part">Jumper wires (3 × 20)</td><td data-l="Qty" class="n">60</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Signal wires only</td></tr>
+          <tr><td data-l="Part">18650 Li-ion cell, 3.7 V, 2600 mAh</td><td data-l="Qty" class="n">2</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">7.4 V battery pack</td></tr>
+          <tr><td data-l="Part">2S BMS protection board, 4 A</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Stops over-charge, over-discharge and short circuits</td></tr>
+          <tr><td data-l="Part">LM2596S buck converter</td><td data-l="Qty" class="n">2</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Two separate 5.0 V rails</td></tr>
+          <tr><td data-l="Part">2-cell holder, 3 A fuse + holder, 3 A switch, thick wire, capacitors, 2 × 10 kΩ</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Power wiring and protection</td></tr>
+          <tr><td data-l="Part">Lever linkage and 150 g test pod materials</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Lift arm, guides, pod</td></tr>
+          <tr><td data-l="Part">Printed floor markers and matte tape</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">5 × 5 grid with 25 markers</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Already available at 0 TL: lab 18650 charger, Mac, phone, Wi-Fi router. Optional later: two IR line sensors (about 100 TL) only for R11 or as a camera backup.</p>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s1a"><span>All parts are on the bench and counted.</span></label>
+        <label><input type="checkbox" data-k="s1b"><span>Both cells measure 3.6–4.2 V and look undamaged.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="board" data-title="Test the board">
+      <h2><span class="num">2</span>Test the ESP32 board alone</h2>
+      <p class="lead">Prove the board and camera work before anything else is connected. Everything here is in <code>ESP32-Guide.md</code>.</p>
+      <ol class="do">
+        <li>Plug a USB data cable into the board's <b>TTL/UART</b> socket.</li>
+        <li>Run the camera viewer and check the moving picture:</li>
+      </ol>
+      <div class="code"><button type="button">Copy</button><pre>cd "$HOME/Github Projects/Interdisciplinary Design Project /CameraTest"
+python3 live_camera.py</pre></div>
+      <ol class="do" start="3">
+        <li>Open <code>http://127.0.0.1:8765/</code>. You should see <b>● Live</b> and 800 × 600.</li>
+        <li>Every sketch folder needs a copy of <code>bootloader.bin</code>. Your board's flash chip does not start with the normal Arduino bootloader.</li>
+      </ol>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s2a"><span>The live camera picture moves.</span></label>
+        <label><input type="checkbox" data-k="s2b"><span>HelloBoard uploads and prints its uptime (ESP32 guide, section 4).</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="chassis" data-title="Chassis">
+      <h2><span class="num">3</span>Build the chassis</h2>
+      <p class="lead">Wheels at the front, caster and battery at the back. This keeps the robot from tipping forward when it carries the pod (1.7 times margin in the Assignment 2 check).</p>
+      <ol class="do">
+        <li>Fix the two TT motors to the plate with their brackets, <b>at the front end</b>. Turn the motor terminals inward so the wires are short.</li>
+        <li>Solder or crimp a red and a black wire to each motor. Leave 15 cm. Twist each pair.</li>
+        <li>Press the wheels on the motor shafts. Fit the caster at the back.</li>
+        <li>Leave the front edge free for the lift, and the area above the wheel axle free for the ESP32 camera bracket.</li>
+        <li>Plan the layout from the drawing at the top of this page: battery at the back, power parts and L298N in the middle, breadboard beside the L298N.</li>
+        <li>Do not use the 4 × AA holder from the kit. Our battery is the 2S 18650 pack.</li>
+      </ol>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s3a"><span>Both wheels spin freely by hand and the robot rolls straight when pushed.</span></label>
+        <label><input type="checkbox" data-k="s3b"><span>The caster turns freely and the plate is level.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="circuit" data-title="Whole circuit">
+      <h2><span class="num">4</span>See the whole circuit</h2>
+      <p class="lead">Every part, every terminal and every wire on one drawing. Pick a part to light up only its wires. Steps 5 and 6 then build it piece by piece.</p>
+      <div class="chips" id="circChips" role="group" aria-label="Show the wires of one part"><span>Show:</span></div>
+      <figure class="diagram circ"><div class="scroll">
+        <svg viewBox="0 0 1180 740" role="img" aria-labelledby="circT" id="circSvg">
+          <title id="circT">Full robot circuit. Battery pack to 2S BMS, then 3 A fuse and switch to a 7.4 V rail. The rail feeds the L298N 12V terminal, Buck 1 and Buck 2. Buck 1 gives 5 V to the ESP32 5V pin. Buck 2 gives 5 V to the L298N 5V terminal and the servo red wire, with a 470 to 1000 microfarad capacitor. ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to L298N ENA, IN1, IN2, IN3, IN4 and ENB, with 10 kilo-ohm pull-downs on ENA and ENB. GPIO 2 goes to the servo orange wire. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor. All grounds join one bus.</title>
+
+          <!-- battery + BMS + fuse + switch -->
+          <g data-parts="power">
+            <rect class="box" x="20" y="30" width="160" height="120" rx="8"/>
+            <text x="98" y="70" text-anchor="middle" class="h">Battery pack</text>
+            <text x="98" y="92" text-anchor="middle" class="s">2 × 18650 in series</text>
+            <text x="98" y="110" text-anchor="middle" class="s">7.4 V (8.4 V full)</text>
+            <path class="v74" d="M180 60 H220"/><path d="M180 90 H220" stroke="var(--soft)" stroke-width="2" fill="none"/><path class="gnd" d="M180 120 H220"/>
+            <text x="200" y="53" text-anchor="middle" class="s">+</text><text x="200" y="84" text-anchor="middle" class="s">mid</text><text x="200" y="114" text-anchor="middle" class="s">−</text>
+            <rect class="box" x="220" y="30" width="150" height="120" rx="8"/>
+            <text x="295" y="84" text-anchor="middle" class="h">2S BMS</text><text x="295" y="102" text-anchor="middle" class="s">4 A</text>
+            <g class="s"><text x="228" y="64">B+</text><text x="228" y="94">BM</text><text x="228" y="124">B−</text><text x="362" y="64" text-anchor="end">P+</text><text x="362" y="124" text-anchor="end">P−</text></g>
+            <path class="gnd" d="M370 120 H390 V130 M381 130 h18 M384 134 h12 M387 138 h6"/>
+            <path class="v74" d="M370 60 H410"/>
+            <rect class="box" x="410" y="42" width="80" height="36" rx="6"/><text x="450" y="65" text-anchor="middle" class="t">Fuse 3 A</text>
+            <path class="v74" d="M490 60 H520"/>
+            <rect class="box" x="520" y="42" width="90" height="36" rx="6"/><text x="565" y="65" text-anchor="middle" class="t">Switch</text>
+          </g>
+          <!-- 7.4 V rail -->
+          <path class="v74" d="M610 60 H1150" data-parts="power buck1 buck2 l298n"/>
+          <text x="1150" y="46" text-anchor="end" class="t" style="fill:var(--red);font-weight:600" data-parts="power buck1 buck2 l298n">7.4 V switched rail</text>
+          <g data-parts="power l298n"><path class="v74" d="M640 60 V260 H420 V300"/><circle cx="640" cy="60" r="5" fill="var(--red)"/></g>
+
+          <!-- Buck 2 -->
+          <g data-parts="power buck2"><path class="v74" d="M700 60 V100"/><circle cx="700" cy="60" r="5" fill="var(--red)"/></g>
+          <g data-parts="buck2">
+            <rect class="box" x="670" y="100" width="160" height="130" rx="8"/>
+            <text x="750" y="142" text-anchor="middle" class="h">Buck 2 · LM2596S</text>
+            <text x="750" y="160" text-anchor="middle" class="s">set to 5.0 V</text>
+            <text x="750" y="176" text-anchor="middle" class="s">servo + L298N logic</text>
+            <g class="s"><text x="678" y="118">IN+</text><text x="678" y="214">IN−</text><text x="800" y="222" text-anchor="middle">OUT+</text><text x="822" y="194" text-anchor="end">OUT−</text></g>
+            <path class="gnd" d="M670 210 H655 V220 M646 220 h18 M649 224 h12 M652 228 h6"/>
+            <path class="gnd" d="M830 190 H848 V200 M839 200 h18 M842 204 h12 M845 208 h6"/>
+          </g>
+          <g data-parts="buck2 l298n"><path class="v5" d="M800 230 V275 H560 V300"/></g>
+          <g data-parts="buck2 servo"><path class="v5" d="M800 255 H870"/><circle cx="800" cy="255" r="4.5" fill="var(--orange)"/><rect class="tag" x="870" y="245" width="62" height="20" rx="10"/><text x="901" y="259" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-B</text></g>
+
+          <!-- Buck 1 -->
+          <g data-parts="power buck1"><path class="v74" d="M990 60 V100"/><circle cx="990" cy="60" r="5" fill="var(--red)"/></g>
+          <g data-parts="buck1">
+            <rect class="box" x="960" y="100" width="160" height="130" rx="8"/>
+            <text x="1040" y="142" text-anchor="middle" class="h">Buck 1 · LM2596S</text>
+            <text x="1040" y="160" text-anchor="middle" class="s">set to 5.0 V</text>
+            <text x="1040" y="176" text-anchor="middle" class="s">ESP32 only</text>
+            <g class="s"><text x="968" y="118">IN+</text><text x="968" y="214">IN−</text><text x="1090" y="222" text-anchor="middle">OUT+</text><text x="1112" y="194" text-anchor="end">OUT−</text></g>
+            <path class="gnd" d="M960 210 H945 V220 M936 220 h18 M939 224 h12 M942 228 h6"/>
+            <path class="gnd" d="M1120 190 H1138 V200 M1129 200 h18 M1132 204 h12 M1135 208 h6"/>
+          </g>
+          <path class="v5" d="M1090 230 V300" data-parts="buck1 esp"/>
+
+          <!-- L298N -->
+          <g data-parts="l298n">
+            <rect class="box" x="380" y="300" width="240" height="320" rx="8"/>
+            <g class="s" text-anchor="middle"><text x="420" y="318">12V</text><text x="480" y="318">GND</text><text x="560" y="318">5V</text></g>
+            <path class="gnd" d="M480 300 V290 M471 290 h18 M474 286 h12 M477 282 h6"/>
+            <g class="s"><text x="390" y="364">OUT1</text><text x="390" y="404">OUT2</text><text x="390" y="524">OUT3</text><text x="390" y="564">OUT4</text></g>
+            <g class="s" text-anchor="end"><text x="610" y="364">ENA</text><text x="610" y="404">IN1</text><text x="610" y="444">IN2</text><text x="610" y="484">IN3</text><text x="610" y="524">IN4</text><text x="610" y="564">ENB</text></g>
+            <text x="500" y="440" text-anchor="middle" class="h">L298N</text>
+            <text x="500" y="458" text-anchor="middle" class="s">motor driver</text>
+            <text x="500" y="590" text-anchor="middle" class="s">Jumpers OFF: 5V-EN, ENA, ENB</text>
+            <text x="500" y="607" text-anchor="middle" class="s">12V terminal takes 7.4 V</text>
+          </g>
+
+          <!-- motors -->
+          <g data-parts="motors l298n">
+            <path class="mot" d="M380 360 H262 M380 400 H262 M380 520 H262 M380 560 H262"/>
+            <circle cx="230" cy="380" r="38" class="box"/><text x="230" y="377" text-anchor="middle" class="h">M</text><text x="230" y="395" text-anchor="middle" class="s">left</text>
+            <circle cx="230" cy="540" r="38" class="box"/><text x="230" y="537" text-anchor="middle" class="h">M</text><text x="230" y="555" text-anchor="middle" class="s">right</text>
+            <text x="230" y="440" text-anchor="middle" class="s">Left TT motor</text><text x="230" y="600" text-anchor="middle" class="s">Right TT motor</text>
+          </g>
+
+          <!-- signals ESP32 -> L298N -->
+          <g data-parts="esp l298n">
+            <g class="sig"><path d="M620 360 H900"/><path d="M620 400 H900"/><path d="M620 440 H900"/><path d="M620 480 H900"/><path d="M620 520 H900"/><path d="M620 560 H900"/></g>
+            <g class="gnd" stroke-width="2">
+              <path d="M720 360 V352 l-6 -4 l12 -6 l-12 -6 l12 -6 l-12 -6 l6 -4 V313 M711 313 h18 M714 309 h12 M717 305 h6"/>
+              <path d="M720 560 V568 l-6 4 l12 6 l-12 6 l12 6 l-12 6 l6 4 V606 M711 606 h18 M714 610 h12 M717 614 h6"/>
+            </g>
+            <circle cx="720" cy="360" r="4.5" fill="var(--blue)"/><circle cx="720" cy="560" r="4.5" fill="var(--blue)"/>
+            <text x="734" y="340" class="s halo">10 kΩ (breadboard)</text><text x="734" y="592" class="s halo">10 kΩ (breadboard)</text>
+          </g>
+
+          <!-- ESP32 -->
+          <g data-parts="esp">
+            <rect class="box" x="900" y="300" width="220" height="360" rx="8"/>
+            <g class="s" text-anchor="middle"><text x="1000" y="318">GND</text><text x="1090" y="318">5V</text></g>
+            <path class="gnd" d="M1000 300 V290 M991 290 h18 M994 286 h12 M997 282 h6"/>
+            <g class="t"><text x="910" y="365">GPIO 1</text><text x="910" y="405">GPIO 21</text><text x="910" y="445">GPIO 47</text><text x="910" y="485">GPIO 41</text><text x="910" y="525">GPIO 42</text><text x="910" y="565">GPIO 14</text><text x="910" y="625">GPIO 2</text></g>
+            <text x="1048" y="405" text-anchor="middle" class="h">ESP32-S3</text>
+            <text x="1048" y="423" text-anchor="middle" class="s">N16R8 board</text>
+            <text x="1048" y="470" text-anchor="middle" class="s">OV3660 camera</text>
+            <text x="1048" y="486" text-anchor="middle" class="s">on its ribbon</text>
+            <text x="1048" y="560" text-anchor="middle" class="s">USB-C TTL/UART:</text>
+            <text x="1048" y="576" text-anchor="middle" class="s">uploads only,</text>
+            <text x="1048" y="592" text-anchor="middle" class="s">switch OFF</text>
+          </g>
+
+          <!-- servo -->
+          <path class="sig" d="M900 620 H880 V680 H860" data-parts="esp servo"/>
+          <g data-parts="servo">
+            <text x="780" y="642" text-anchor="middle" class="h">MG90S servo (lift)</text>
+            <rect class="box" x="700" y="650" width="160" height="70" rx="8"/>
+            <g class="s"><text x="708" y="672">red</text><text x="708" y="704">brown</text><text x="852" y="684" text-anchor="end">orange</text></g>
+            <path class="gnd" d="M700 700 H685 V710 M676 710 h18 M679 714 h12 M682 718 h6"/>
+            <path class="gnd" stroke-width="2" d="M660 668 V680 M650 680 h20 M650 686 h20 M660 686 V694 M651 694 h18 M654 698 h12 M657 702 h6"/>
+            <text x="674" y="680" class="s">+</text>
+            <text x="646" y="722" text-anchor="end" class="s">470–1000 µF</text>
+          </g>
+          <g data-parts="servo buck2"><path class="v5" d="M700 668 H640"/><circle cx="660" cy="668" r="4" fill="var(--orange)"/><rect class="tag" x="576" y="658" width="64" height="20" rx="10"/><text x="608" y="672" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-B</text></g>
+
+          <!-- legend -->
+          <g>
+            <path class="v74" d="M24 660 H64"/><text x="72" y="665" class="s">7.4 V battery</text>
+            <path class="v5" d="M24 684 H64"/><text x="72" y="689" class="s">5.0 V from a buck</text>
+            <path class="sig" d="M190 660 H230"/><text x="238" y="665" class="s">3.3 V signal</text>
+            <path class="mot" d="M190 684 H230"/><text x="238" y="689" class="s">motor wire</text>
+            <path class="gnd" d="M44 702 V712 M35 712 h18 M38 716 h12 M41 720 h6"/><text x="72" y="716" class="s">GND: every symbol joins one ground bus</text>
+            <text x="72" y="736" class="s">Same tag (5 V-B) = same wire</text>
+          </g>
+        </svg></div>
+        <figcaption>Click a part above, or on the drawing, to show only its wires. A dot is a joint. Wires that cross without a dot are not joined. If a wheel turns backwards, swap that motor's two wires at the OUT terminals.</figcaption>
+      </figure>
+
+      <h3>Every connection</h3>
+      <div class="scroll">
+      <table class="stack" id="circTable">
+        <thead><tr><th>From (part · terminal)</th><th>To (part · terminal)</th><th>Wire</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr data-parts="power"><td data-l="From">Battery · + (end of cell 2)</td><td data-l="To">BMS · B+</td><td data-l="Wire">Thick, red</td><td data-l="Why">Pack plus</td></tr>
+          <tr data-parts="power"><td data-l="From">Battery · middle (between cells)</td><td data-l="To">BMS · BM</td><td data-l="Wire">Thin</td><td data-l="Why">BMS watches each cell</td></tr>
+          <tr data-parts="power"><td data-l="From">Battery · − (end of cell 1)</td><td data-l="To">BMS · B−</td><td data-l="Wire">Thick, black</td><td data-l="Why">Pack minus</td></tr>
+          <tr data-parts="power"><td data-l="From">BMS · P+</td><td data-l="To">Fuse 3 A · in</td><td data-l="Wire">Thick, red</td><td data-l="Why">Protected plus</td></tr>
+          <tr data-parts="power"><td data-l="From">Fuse · out</td><td data-l="To">Switch · in</td><td data-l="Wire">Thick, red</td><td data-l="Why">Main on/off</td></tr>
+          <tr data-parts="power buck1 buck2 l298n"><td data-l="From">Switch · out</td><td data-l="To">7.4 V rail</td><td data-l="Wire">Thick, red</td><td data-l="Why">Feeds everything below</td></tr>
+          <tr data-parts="power l298n"><td data-l="From">7.4 V rail</td><td data-l="To">L298N · 12V terminal</td><td data-l="Wire">Thick, red</td><td data-l="Why">Motor power</td></tr>
+          <tr data-parts="power buck1"><td data-l="From">7.4 V rail</td><td data-l="To">Buck 1 · IN+</td><td data-l="Wire">Thick, red</td><td data-l="Why">ESP32 supply</td></tr>
+          <tr data-parts="power buck2"><td data-l="From">7.4 V rail</td><td data-l="To">Buck 2 · IN+</td><td data-l="Wire">Thick, red</td><td data-l="Why">Servo and logic supply</td></tr>
+          <tr data-parts="buck1 esp"><td data-l="From">Buck 1 · OUT+ (5.0 V)</td><td data-l="To">ESP32 · 5V pin</td><td data-l="Wire">Orange</td><td data-l="Why">Nothing else on this rail</td></tr>
+          <tr data-parts="buck2 l298n"><td data-l="From">Buck 2 · OUT+ (5.0 V)</td><td data-l="To">L298N · 5V terminal</td><td data-l="Wire">Orange</td><td data-l="Why">L298N logic. Pull off the 5V-EN jumper first</td></tr>
+          <tr data-parts="buck2 servo"><td data-l="From">Buck 2 · OUT+ (5.0 V)</td><td data-l="To">Servo · red</td><td data-l="Wire">Orange</td><td data-l="Why">Servo power</td></tr>
+          <tr data-parts="buck2 servo"><td data-l="From">Capacitor 470–1000 µF · + (long leg)</td><td data-l="To">Servo red / Buck 2 OUT+; stripe (−) to GND</td><td data-l="Wire">Short legs</td><td data-l="Why">Absorbs servo current spikes</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 1</td><td data-l="To">L298N · ENA input pin</td><td data-l="Wire">Jumper, via breadboard</td><td data-l="Why">Left speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ENA wire (breadboard row)</td><td data-l="To">10 kΩ resistor → GND rail</td><td data-l="Wire">Resistor</td><td data-l="Why">Motor stays off while the ESP32 starts</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 21</td><td data-l="To">L298N · IN1</td><td data-l="Wire">Jumper</td><td data-l="Why">Left direction</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 47</td><td data-l="To">L298N · IN2</td><td data-l="Wire">Jumper</td><td data-l="Why">Left direction</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 41</td><td data-l="To">L298N · IN3</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 42</td><td data-l="To">L298N · IN4</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 14</td><td data-l="To">L298N · ENB input pin</td><td data-l="Wire">Jumper, via breadboard</td><td data-l="Why">Right speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ENB wire (breadboard row)</td><td data-l="To">10 kΩ resistor → GND rail</td><td data-l="Wire">Resistor</td><td data-l="Why">Motor stays off while the ESP32 starts</td></tr>
+          <tr data-parts="esp servo"><td data-l="From">ESP32 · GPIO 2</td><td data-l="To">Servo · orange</td><td data-l="Wire">Jumper</td><td data-l="Why">Lift position, PWM 50 Hz</td></tr>
+          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT1 and OUT2</td><td data-l="To">Left motor · its 2 tabs</td><td data-l="Wire">Thick</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
+          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT3 and OUT4</td><td data-l="To">Right motor · its 2 tabs</td><td data-l="Wire">Thick</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
+          <tr data-parts="power buck1 buck2 l298n esp servo"><td data-l="From">Ground bus</td><td data-l="To">BMS P−, Buck 1 IN− and OUT−, Buck 2 IN− and OUT−, L298N GND, ESP32 GND, servo brown, capacitor stripe, breadboard GND rail</td><td data-l="Wire">Thick to the bus, jumper for signals</td><td data-l="Why">One shared ground. A missing ground is the most common fault</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="note"><p><b>Not wired into the robot:</b> the USB-C cable is only for uploads and the serial monitor, with the robot switch off. The cells are charged outside the robot in the lab charger, never through the BMS on the robot. The camera is already on the board's ribbon socket.</p></div>
+      <script>
+      {
+        const PARTS = [["all", "Everything"], ["power", "Battery, BMS, fuse, switch"], ["buck1", "Buck 1"], ["buck2", "Buck 2"], ["l298n", "L298N"], ["esp", "ESP32"], ["servo", "Servo"], ["motors", "Motors"]];
+        const bar = document.getElementById("circChips");
+        let cur = "all";
+        bar.insertAdjacentHTML("beforeend", PARTS.map(([k, t]) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${k === cur}">${t}</button>`).join(""));
+        const els = [...document.querySelectorAll("#circSvg [data-parts], #circTable tr[data-parts]")];
+        function show(k) {
+          cur = k;
+          bar.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === k));
+          els.forEach(e => e.classList.toggle("off", k !== "all" && !e.dataset.parts.split(" ").includes(k)));
+        }
+        bar.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) show(b.dataset.c); });
+        document.querySelectorAll("#circSvg g[data-parts]").forEach(g => {
+          const own = g.dataset.parts.split(" ");
+          if (own.length === 1) { g.style.cursor = "pointer"; g.addEventListener("click", () => show(cur === own[0] ? "all" : own[0])); }
+        });
+      }
+      </script>
+    </section>
+
+    <section class="step" id="power" data-title="Power">
+      <h2><span class="num">5</span>Build the power system</h2>
+      <p class="lead">One 7.4 V battery, two separate 5 V rails. The ESP32 gets its own converter so motor and servo current spikes cannot reset it.</p>
+      <figure class="diagram"><div class="scroll">
+        <svg viewBox="0 0 880 420" role="img" aria-labelledby="pwrT">
+          <title id="pwrT">Power wiring: battery to BMS, fuse and switch, then a 7.4 V rail to the L298N and two buck converters. Buck 1 feeds the ESP32. Buck 2 feeds the servo and the L298N logic. All grounds join one bus.</title>
+          <rect class="box" x="20" y="150" width="110" height="96" rx="8"/><text x="75" y="178" text-anchor="middle" class="h">Battery</text><text x="75" y="198" text-anchor="middle" class="s">2 × 18650 in series</text><text x="75" y="216" text-anchor="middle" class="s">7.4 V (8.4 V full)</text>
+          <rect class="box" x="170" y="150" width="104" height="96" rx="8"/><text x="222" y="178" text-anchor="middle" class="h">2S BMS</text><text x="222" y="198" text-anchor="middle" class="s">4 A</text><text x="222" y="216" text-anchor="middle" class="s">B−  BM  B+</text>
+          <path class="gnd" d="M130 230 H170"/><path class="v74" d="M130 170 H170"/><path class="lead" d="M130 200 H170" stroke-width="2"/>
+          <text x="150" y="163" text-anchor="middle" class="s">B+</text><text x="150" y="196" text-anchor="middle" class="s">BM</text><text x="150" y="226" text-anchor="middle" class="s">B−</text>
+          <path class="v74" d="M222 150 V70 H250"/><text x="232" y="100" class="s">P+</text>
+          <rect class="box" x="250" y="52" width="82" height="36" rx="6"/><text x="291" y="75" text-anchor="middle" class="t">Fuse 3 A</text>
+          <path class="v74" d="M332 70 H360"/>
+          <rect class="box" x="360" y="52" width="92" height="36" rx="6"/><text x="406" y="75" text-anchor="middle" class="t">Switch</text>
+          <path class="v74" d="M452 70 H860"/><text x="770" y="60" text-anchor="middle" class="t" fill="var(--red)" style="fill:var(--red);font-weight:600">7.4 V switched rail</text>
+          <path class="v74" d="M530 70 V140"/><path class="v74" d="M660 70 V140"/><path class="v74" d="M790 70 V140"/>
+          <rect class="box" x="460" y="140" width="140" height="62" rx="6"/><text x="530" y="166" text-anchor="middle" class="h">L298N</text><text x="530" y="186" text-anchor="middle" class="s">“12V” terminal</text>
+          <rect class="box" x="610" y="140" width="100" height="62" rx="6"/><text x="660" y="166" text-anchor="middle" class="h">Buck 2</text><text x="660" y="186" text-anchor="middle" class="s">set 5.0 V</text>
+          <rect class="box" x="740" y="140" width="100" height="62" rx="6"/><text x="790" y="166" text-anchor="middle" class="h">Buck 1</text><text x="790" y="186" text-anchor="middle" class="s">set 5.0 V</text>
+          <path class="v5" d="M660 202 V280"/><path class="v5" d="M790 202 V280"/><path class="v5" d="M660 240 H560 V202"/>
+          <circle cx="660" cy="240" r="4" fill="var(--orange)"/>
+          <text x="568" y="232" class="s">5 V logic</text>
+          <rect class="box" x="600" y="280" width="120" height="58" rx="6"/><text x="660" y="304" text-anchor="middle" class="h">Servo</text><text x="660" y="324" text-anchor="middle" class="s">red wire + 470 µF</text>
+          <rect class="box" x="730" y="280" width="120" height="58" rx="6"/><text x="790" y="304" text-anchor="middle" class="h">ESP32-S3</text><text x="790" y="324" text-anchor="middle" class="s">5V pin</text>
+          <path class="gnd" d="M222 246 V390 H860"/><path class="gnd" d="M500 202 V390"/><path class="gnd" d="M690 338 V390"/><path class="gnd" d="M840 338 V390"/>
+          <text x="300" y="412" class="t" style="font-weight:600">GND bus: BMS P−, L298N GND, both bucks IN− and OUT−, ESP32 GND, servo brown</text>
+          <path class="v74" d="M30 300 H90"/><text x="100" y="305" class="s">7.4 V</text>
+          <path class="v5" d="M30 330 H90"/><text x="100" y="335" class="s">5.0 V</text>
+          <path class="gnd" d="M30 360 H90"/><text x="100" y="365" class="s">GND</text>
+        </svg></div>
+        <figcaption>Red = 7.4 V from the battery. Orange = 5.0 V from the converters. Black = ground. The L298N also connects to the motors (step 6).</figcaption>
+      </figure>
+      <ol class="do">
+        <li><b>Battery pack.</b> Put both cells in the 2-cell holder in series. Wire the BMS: <code>B−</code> to the pack minus, <code>BM</code> to the middle point between the cells, <code>B+</code> to the pack plus. Check: B− to B+ reads about 7.4 V (up to 8.4 V full).</li>
+        <li><b>Fuse and switch.</b> From BMS <code>P+</code>, go through the 3 A fuse, then the switch. Mount the switch where a hand reaches it easily (top edge, rear). <code>P−</code> becomes the ground bus.</li>
+        <li><b>Set the converters first.</b> Connect only Buck 1 to the battery. Turn the brass screw until its output reads <b>5.0 V</b>. Repeat for Buck 2. Only then connect loads.</li>
+        <li><b>Buck 1 → ESP32.</b> Output + to the board's <code>5V</code> pin, output − to <code>GND</code>. Nothing else on this rail.</li>
+        <li><b>Buck 2 → servo and L298N logic.</b> Output + to the servo red wire and to the L298N <code>5V</code> terminal. <b>Pull off the L298N “5V-EN” jumper</b> first, so its own regulator is not used. Put a 470–1000 µF capacitor across this rail (stripe = minus).</li>
+        <li><b>Motor rail.</b> 7.4 V rail to the L298N <code>12V</code> terminal (the label says 12 V, 7.4 V is fine). The L298N loses about 1.8–3.2 V, so the motors see about 4.2–5.6 V.</li>
+        <li><b>One ground.</b> Join every GND listed in the drawing. A missing ground is the most common reason for “nothing works”.</li>
+      </ol>
+      <div class="warn"><p><b>USB and battery at the same time.</b> When you upload over USB, keep the robot switch <b>off</b> and the wheels in the air. Stop using the battery at about <b>6.6 V</b> (3.3 V per cell) and recharge.</p></div>
+      <div class="checks"><h4>Done when (power on, ESP32 and servo still unplugged)</h4>
+        <label><input type="checkbox" data-k="s4a"><span>Switch on: rail reads 7.4–8.4 V. Switch off: rail reads 0 V.</span></label>
+        <label><input type="checkbox" data-k="s4b"><span>Buck 1 and Buck 2 each read 5.0 V (±0.1 V).</span></label>
+        <label><input type="checkbox" data-k="s4c"><span>All grounds show 0 Ω to the BMS P− (switch off, meter on Ω).</span></label>
+        <label><input type="checkbox" data-k="s4d"><span>No part gets warm after 5 minutes.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="driver" data-title="Motor driver">
+      <h2><span class="num">6</span>Wire the motor driver and servo signals</h2>
+      <p class="lead">Seven signal wires from the ESP32: six to the L298N, one to the servo. The two 10 kΩ resistors keep the motors off while the ESP32 starts.</p>
+      <figure class="diagram"><div class="scroll">
+        <svg viewBox="0 0 880 450" role="img" aria-labelledby="sigT">
+          <title id="sigT">Signal wiring in L298N header order: ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to ENA, IN1, IN2, IN3, IN4 and ENB. ENA and ENB each have a 10 kilo-ohm resistor to ground. GPIO 2 goes to the servo signal. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
+          <rect class="box" x="20" y="40" width="170" height="390" rx="8"/><text x="105" y="70" text-anchor="middle" class="h">ESP32-S3</text>
+          <g class="t" text-anchor="end">
+            <text x="180" y="104">GPIO 1</text><text x="180" y="144">GPIO 21</text><text x="180" y="184">GPIO 47</text><text x="180" y="224">GPIO 41</text><text x="180" y="264">GPIO 42</text><text x="180" y="304">GPIO 14</text><text x="180" y="384">GPIO 2</text><text x="180" y="419">GND</text>
+          </g>
+          <g class="sig"><path d="M190 100 H470"/><path d="M190 140 H470"/><path d="M190 180 H470"/><path d="M190 220 H470"/><path d="M190 260 H470"/><path d="M190 300 H470"/><path d="M190 380 H690"/></g>
+          <!-- pull-downs: ENA resistor goes up, ENB resistor goes down, so neither crosses another wire -->
+          <g class="gnd" stroke-width="2"><path d="M300 100 V92 l-6 -4 l12 -6 l-12 -6 l12 -6 l-12 -6 l6 -4 V54"/><path d="M380 300 V308 l-6 4 l12 6 l-12 6 l12 6 l-12 6 l6 4 V346"/></g>
+          <path class="gnd" d="M292 54 H308"/><path class="gnd" d="M372 346 H388"/>
+          <circle cx="300" cy="100" r="4" fill="var(--blue)"/><circle cx="380" cy="300" r="4" fill="var(--blue)"/>
+          <text x="314" y="76" class="s halo">10 kΩ to GND</text><text x="394" y="332" class="s halo">10 kΩ to GND</text>
+          <path class="gnd" d="M190 416 H790"/>
+          <rect class="box" x="470" y="40" width="190" height="290" rx="8"/><text x="565" y="70" text-anchor="middle" class="h">L298N</text>
+          <g class="t"><text x="482" y="104">ENA (jumper off)</text><text x="482" y="144">IN1</text><text x="482" y="184">IN2</text><text x="482" y="224">IN3</text><text x="482" y="264">IN4</text><text x="482" y="304">ENB (jumper off)</text></g>
+          <path class="gnd" d="M620 330 V416"/><text x="612" y="352" text-anchor="end" class="s">L298N GND</text>
+          <g class="t" text-anchor="end"><text x="652" y="124">OUT1</text><text x="652" y="146">OUT2</text><text x="652" y="244">OUT3</text><text x="652" y="266">OUT4</text></g>
+          <path class="gnd" d="M660 120 H746"/><path class="gnd" d="M660 142 H746" style="stroke:var(--red)"/><path class="gnd" d="M660 240 H746"/><path class="gnd" d="M660 262 H746" style="stroke:var(--red)"/>
+          <circle cx="780" cy="131" r="34" class="box"/><text x="780" y="128" text-anchor="middle" class="h">M</text><text x="780" y="146" text-anchor="middle" class="s">left</text>
+          <circle cx="780" cy="251" r="34" class="box"/><text x="780" y="248" text-anchor="middle" class="h">M</text><text x="780" y="266" text-anchor="middle" class="s">right</text>
+          <rect class="box" x="690" y="345" width="180" height="62" rx="8"/><text x="780" y="368" text-anchor="middle" class="h">MG90S servo</text><text x="780" y="386" text-anchor="middle" class="s">orange signal · brown GND</text><text x="780" y="401" text-anchor="middle" class="s">red 5 V from Buck 2</text>
+          <path class="gnd" d="M790 407 V416"/>
+        </svg></div>
+        <figcaption>Blue = 3.3 V signals from the ESP32. If a wheel turns backwards, swap that motor's two wires at the OUT terminals.</figcaption>
+      </figure>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>ESP32 pin</th><th>Goes to</th><th>Job</th></tr></thead>
+        <tbody>
+          <tr><td class="n">GPIO 1</td><td>L298N ENA + 10 kΩ to GND</td><td>Left motor speed (PWM 1 kHz)</td></tr>
+          <tr><td class="n">GPIO 21 / 47</td><td>IN1 / IN2</td><td>Left motor direction</td></tr>
+          <tr><td class="n">GPIO 41 / 42</td><td>IN3 / IN4</td><td>Right motor direction</td></tr>
+          <tr><td class="n">GPIO 14</td><td>L298N ENB + 10 kΩ to GND</td><td>Right motor speed (PWM 1 kHz)</td></tr>
+          <tr><td class="n">GPIO 2</td><td>Servo orange wire</td><td>Lift position (PWM 50 Hz)</td></tr>
+          <tr><td class="n">GND</td><td>L298N GND, servo brown</td><td>Shared ground</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ol class="do">
+        <li><b>Check the pins first.</b> Carriers differ. Upload <code>firmware/RobotBringUp</code> with the L298N unplugged, type <code>p</code>, and measure each pin: about 3.3 V when its turn comes. If one is missing on your header, use another free pin (1, 2, 14, 21, 41, 42, 47) and change it in both sketches.</li>
+        <li><b>Pull the ENA and ENB jumpers off the L298N.</b> Each header has two pins: one is 5 V, the other is the ENA/ENB input. With power on, the 5 V pin reads 5 V. Connect the ESP32 wire <b>only to the input pin</b>. Touching the 5 V pin would damage the ESP32.</li>
+        <li>On the breadboard, put one 10 kΩ resistor from the ENA wire to GND and one from the ENB wire to GND.</li>
+        <li>Connect IN1–IN4, the servo signal and GND with jumper wires. Keep them short and tie them down.</li>
+        <li>Left motor to OUT1/OUT2, right motor to OUT3/OUT4, with thick wire.</li>
+        <li>Never use pins 0, 3, 4–13, 15–20, 26–40, 43–46 or 48. The camera, memory, USB and start-up use them (see the ESP32 guide, section 5).</li>
+      </ol>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s5a"><span>Pin check passed for all 7 pins.</span></label>
+        <label><input type="checkbox" data-k="s5b"><span>ENA and ENB jumpers removed, pull-downs fitted.</span></label>
+        <label><input type="checkbox" data-k="s5c"><span>A second person checked every wire against the table.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="lift" data-title="Lift">
+      <h2><span class="num">7</span>Build the lift and the pod</h2>
+      <p class="lead">The servo turns a 4 cm lever by 20°. The tip rises 40 × sin 20° = 13.7 mm, more than the 10 mm we need (R4).</p>
+      <figure class="diagram"><div class="scroll">
+        <svg viewBox="0 0 820 320" role="img" aria-labelledby="liftT">
+          <title id="liftT">Side view of the lift: servo at the front of the robot turns a 4 cm lever. The lever tip sits under the pod's loop. Turning 20 degrees raises the pod 13.7 mm. Side guides stop the pod from swinging.</title>
+          <line x1="20" y1="270" x2="800" y2="270" stroke="var(--ink)" stroke-width="2"/>
+          <g stroke="var(--soft)" stroke-width="1"><path d="M30 270 l-10 12"/><path d="M90 270 l-10 12"/><path d="M150 270 l-10 12"/><path d="M210 270 l-10 12"/><path d="M270 270 l-10 12"/><path d="M330 270 l-10 12"/><path d="M390 270 l-10 12"/><path d="M450 270 l-10 12"/><path d="M510 270 l-10 12"/><path d="M570 270 l-10 12"/><path d="M630 270 l-10 12"/><path d="M690 270 l-10 12"/><path d="M750 270 l-10 12"/></g>
+          <rect x="60" y="190" width="360" height="12" rx="3" fill="var(--zone)" stroke="var(--ink)"/>
+          <rect x="120" y="150" width="110" height="40" rx="6" fill="#2e7d5b"/><text x="175" y="175" text-anchor="middle" style="font-size:12.5px;fill:#fff">battery (rear)</text>
+          <rect x="330" y="80" width="56" height="110" rx="4" fill="#1b1b1b"/><circle cx="358" cy="190" r="0"/>
+          <path d="M358 202 L358 236" stroke="#4b6cff" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="300" y="72" class="s">camera looks down</text>
+          <circle cx="358" cy="236" r="34" fill="var(--ink)"/><circle cx="358" cy="236" r="10" fill="var(--soft)"/>
+          <circle cx="95" cy="257" r="13" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="420" y="190" width="40" height="62" rx="4" fill="#2b5fd9"/>
+          <circle cx="450" cy="245" r="6" fill="#fff" stroke="var(--ink)"/>
+          <!-- lever down -->
+          <line x1="450" y1="245" x2="550" y2="245" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+          <!-- lever up -->
+          <line x1="450" y1="245" x2="544" y2="211" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 6"/>
+          <path d="M520 245 A70 70 0 0 0 515 222" stroke="var(--soft)" fill="none"/><text x="525" y="236" class="s">20°</text>
+          <!-- guide -->
+          <rect x="470" y="140" width="8" height="100" fill="var(--soft)"/><text x="410" y="132" class="s">side guide</text>
+          <!-- pod -->
+          <rect x="556" y="150" width="150" height="112" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="556" y="150" width="150" height="112" rx="6" fill="var(--zone)" opacity=".6"/>
+          <text x="631" y="200" text-anchor="middle" class="h">Pod 150 g</text><text x="631" y="220" text-anchor="middle" class="s">box + coins</text>
+          <path d="M556 238 h-10 a6 6 0 0 0 0 14 h10" fill="none" stroke="var(--orange)" stroke-width="3"/>
+          <text x="560" y="292" class="s">loop on the back face,</text><text x="560" y="308" class="s">~12 mm above the floor</text>
+          <!-- dims -->
+          <path d="M450 290 H550" stroke="var(--ink)"/><path d="M450 284 v12 M550 284 v12" stroke="var(--ink)"/><text x="500" y="310" text-anchor="middle" class="t">40 mm lever</text>
+          <path d="M740 245 V211" stroke="var(--blue)"/><path d="M734 245 h12 M734 211 h12" stroke="var(--blue)"/><text x="752" y="232" class="t" style="fill:var(--blue)">13.7 mm</text>
+          <text x="60" y="40" class="h">Side view · front is to the right</text>
+        </svg></div>
+        <figcaption>Black = lever down (under the loop). Blue dashed = lever up 20°. The pod hangs from the lever tip and rests against the guides.</figcaption>
+      </figure>
+      <ol class="do">
+        <li>Mount the servo low at the front, shaft sideways, about 10 mm above the floor. A small bracket under the plate edge works (hot glue + 2 screws).</li>
+        <li>Make the lever from a flat plastic or aluminium strip. Fix it to the servo horn with the horn screw. The tip must be <b>40 mm</b> from the shaft centre. Round its edges (H4).</li>
+        <li>Fit two side guides (plastic strips) so the pod cannot swing or slide sideways. Keep the guides between the pod and the electronics (H9).</li>
+        <li>Pod: a small light box with coins inside, total <b>150 g</b> on the kitchen scale. Glue a loop (bent wire or a strip) to its back face, about 12 mm above the floor, so the lever tip slides under it.</li>
+        <li>Find the angles with RobotBringUp: type <code>u</code> and <code>d</code>. Set <code>LIFT_DOWN_DEG</code> so the tip just clears the floor and <code>LIFT_UP_DEG</code> 20–25° away.</li>
+        <li>Put the battery at the back to keep the robot from tipping forward.</li>
+      </ol>
+      <div class="note"><p><b>If the servo struggles</b> (buzzing, stalling): the torque margin is tight (2.9 times stall torque, about zero under the one-third rule). Shorten the lever to 30 mm and turn 25°: 30 × sin 25° = 12.7 mm, still over 10 mm, and the torque need drops to about 0.47 kg·cm.</p></div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s6a"><span>The pod weighs 150 g ±5 g.</span></label>
+        <label><input type="checkbox" data-k="s6b"><span>The lift raises the pod at least 10 mm (gauge block passes under it).</span></label>
+        <label><input type="checkbox" data-k="s6c"><span>The robot does not tip with the pod up, even when it stops hard.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="bringup" data-title="First power-on">
+      <h2><span class="num">8</span>First power-on: motors and lift</h2>
+      <p class="lead">Wheels in the air on a box. Use the RobotBringUp sketch from the serial monitor.</p>
+      <div class="code"><button type="button">Copy</button><pre>cd "$HOME/Github Projects/Interdisciplinary Design Project "
+cli="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
+config="$HOME/.arduinoIDE/arduino-cli.yaml"
+board='esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=default,UploadSpeed=460800'
+port='/dev/cu.usbmodem5D300083031'
+"$cli" compile --config-file "$config" --fqbn "$board" --upload --port "$port" firmware/RobotBringUp
+"$cli" monitor --config-file "$config" --port "$port" --config baudrate=115200</pre></div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Type</th><th>What happens</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td class="n"><code>f</code></td><td>Both wheels forward for 1 s</td><td>Both turn the same way. If not, swap that motor's wires.</td></tr>
+          <tr><td class="n"><code>l</code> / <code>r</code></td><td>Spin left / right</td><td>Wheels turn opposite ways.</td></tr>
+          <tr><td class="n"><code>+</code> / <code>-</code></td><td>More / less power</td><td>Find the lowest power where both wheels still start.</td></tr>
+          <tr><td class="n"><code>u</code> / <code>d</code></td><td>Lift up / down slowly</td><td>The ESP32 must not reset when the servo moves.</td></tr>
+          <tr><td class="n"><code>s</code></td><td>Stop</td><td>Wheels stop at once.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s7a"><span>Motors are off at power-up, before any command.</span></label>
+        <label><input type="checkbox" data-k="s7b"><span>Forward, back, left, right and stop all work.</span></label>
+        <label><input type="checkbox" data-k="s7c"><span>Lift up and down 10 times with no ESP32 reset.</span></label>
+        <label><input type="checkbox" data-k="s7d"><span>L298N heat sink is only warm after 5 minutes of tests.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="grid" data-title="Camera and grid">
+      <h2><span class="num">9</span>Mount the camera and lay the floor grid</h2>
+      <p class="lead">The robot finds its cell by reading the marker under it. No camera above the grid is needed.</p>
+      <div class="cols">
+        <div>
+          <h3>Camera mount</h3>
+          <ol class="do">
+            <li>Make a bracket so the ESP32 board sits above the wheel axle with the camera <b>looking straight down</b>.</li>
+            <li>Lens height about 12–13 cm. Adjust until a 4 cm marker fills about a quarter of the picture width (about 85 of 320 pixels).</li>
+            <li>Look through an opening in the plate near the axle. If there is none, mount it beside the plate in line with the axle and note the offset for the marker decoder.</li>
+            <li>Keep the ribbon cable loose and protected.</li>
+          </ol>
+          <h3>Floor grid</h3>
+          <ol class="do">
+            <li>Tape a 1.5 m × 1.5 m square with matte tape, then lines every 30 cm: 5 × 5 cells.</li>
+            <li>Print 25 ArUco markers (dictionary 4×4_50, IDs 0–24), 4 cm wide, on matte paper.</li>
+            <li>Tape one marker flat in the centre of each cell, all facing the same way.</li>
+            <li>Check for glare from lamps and windows. Move lamps if a marker shines.</li>
+          </ol>
+          <div class="code"><button type="button">Copy</button><pre># OpenCV 4.7 or newer. Easiest: .venv/bin/python tools/make_markers.py (also makes 2 A4 sheets)
+import cv2
+d = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+for i in range(25):
+    cv2.imwrite(f"marker_{i:02}.png", cv2.aruco.generateImageMarker(d, i, 472))
+# 472 px = 4 cm at 300 dpi. Print at 100%.</pre></div>
+        </div>
+        <figure class="diagram" style="margin-top:0"><div class="scroll">
+          <svg viewBox="0 0 380 400" role="img" aria-labelledby="gridT" style="min-width:0">
+            <title id="gridT">Floor grid: 5 by 5 cells of 30 cm, 1.5 m square, one marker per cell numbered 0 to 24</title>
+            <g id="cells"></g>
+            <text x="190" y="392" text-anchor="middle" class="t">1.5 m (5 × 30 cm)</text>
+          </svg></div>
+          <figcaption>Marker IDs row by row. Each cell is 30 cm.</figcaption>
+        </figure>
+      </div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s8a"><span>Grid taped, 25 markers placed and flat.</span></label>
+        <label><input type="checkbox" data-k="s8b"><span>From the camera, a marker is sharp and fills about a quarter of the picture width.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="wifi" data-title="Drive over Wi-Fi">
+      <h2><span class="num">10</span>Drive over Wi-Fi from a phone or Mac</h2>
+      <p class="lead">The DriveOverWiFi sketch gives the robot its own control page: hold to drive, nudge, lift, and a large STOP.</p>
+      <ol class="do">
+        <li><b>Wi-Fi.</b> By default the robot makes its own network, <code>WareSync-Robot-XXXX</code>, and is always at <code>192.168.4.1</code>. University Wi-Fi does not work for it: it needs a personal login and blocks devices from reaching each other. To use a phone hotspot instead, put its 2.4 GHz name and password in <code>WIFI_NAME</code> / <code>WIFI_PASSWORD</code>, and never share the file with the real password in it.</li>
+        <li>Upload with the Wi-Fi settings (3 MB program space):</li>
+      </ol>
+      <div class="code"><button type="button">Copy</button><pre>board_wifi='esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=default,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=460800'
+"$cli" compile --config-file "$config" --fqbn "$board_wifi" --upload --port "$port" firmware/DriveOverWiFi
+"$cli" monitor --config-file "$config" --port "$port" --config baudrate=115200</pre></div>
+      <ol class="do" start="3">
+        <li>The monitor prints the network name, its password and <code>Open http://192.168.4.1</code>. The board made the password on its first start and keeps it. Join the phone and the Mac to that network, then open the address.</li>
+        <li><b>Wheels in the air first.</b> Test the three stops below. Only then put the robot on the floor.</li>
+        <li><b>Calibrate speed.</b> Drive 1.5 m forward and time it. It must take <b>6 s or more</b> (0.25 m/s). Lower <code>MAX_DUTY</code> if faster. If it pulls to one side, set <code>TRIM_LEFT</code> or <code>TRIM_RIGHT</code>.</li>
+        <li><b>Calibrate nudges.</b> One forward nudge should move about 1 cm, one turn nudge about 4°. Change <code>NUDGE_DUTY</code> or the nudge times if not.</li>
+      </ol>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Stop test (R7)</th><th>How</th><th>Pass</th></tr></thead>
+        <tbody>
+          <tr><td>STOP button</td><td>Hold Forward, press STOP. Film the wheels.</td><td class="n">≤ 1.0 s, 10 of 10</td></tr>
+          <tr><td>Button release</td><td>Hold Forward, let go.</td><td class="n">≤ 1.0 s, 10 of 10</td></tr>
+          <tr><td>Wi-Fi loss</td><td>Hold Forward, then turn off Wi-Fi on the phone (or the hotspot).</td><td class="n">≤ 1.0 s, 10 of 10</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s9a"><span>All 3 stop tests pass.</span></label>
+        <label><input type="checkbox" data-k="s9b"><span>All commands work from the phone and from the Mac, 5 of 5 each (R8).</span></label>
+        <label><input type="checkbox" data-k="s9c"><span>Top speed measured at 0.25 m/s or less.</span></label>
+        <label><input type="checkbox" data-k="s9d"><span>Robot drives across 3 cells, lifts the pod, carries it and puts it down.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="software" data-title="Mac server and simulation">
+      <h2><span class="num">11</span>Mac server and 2D simulation</h2>
+      <p class="lead">One Python server on the Mac runs two separate modules, shown on one web page. The real robot is not inside the simulation.</p>
+      <figure class="diagram"><div class="scroll">
+        <svg viewBox="0 0 880 330" role="img" aria-labelledby="archT">
+          <title id="archT">Software: the browser on a phone or Mac talks to the Mac server. The server has module A, the 5-robot 2D simulation, and module B, the real robot controller and marker decoder. Module B talks to the robot over Wi-Fi. A dashed future link feeds the robot's cell into the cell locks.</title>
+          <rect class="box" x="20" y="110" width="170" height="110" rx="10"/><text x="105" y="145" text-anchor="middle" class="h">Web page</text><text x="105" y="167" text-anchor="middle" class="s">phone or Mac browser</text><text x="105" y="187" text-anchor="middle" class="s">2D map · robot view · STOP</text>
+          <rect x="260" y="30" width="380" height="270" rx="12" class="zone"/><text x="450" y="58" text-anchor="middle" class="h">Mac server (Python)</text>
+          <rect class="box" x="285" y="78" width="330" height="92" rx="8"/><text x="300" y="102" class="h">A · 2D fleet simulation</text><text x="300" y="124" class="s">planner (space-time A*) · cell locks</text><text x="300" y="144" class="s">5 virtual robots · tasks · blocked aisles</text><text x="300" y="162" class="s">collision log (R1, R10)</text>
+          <rect class="box" x="285" y="190" width="330" height="92" rx="8"/><text x="300" y="214" class="h">B · Real robot module</text><text x="300" y="236" class="s">command sender (F B L R U D S, nudges)</text><text x="300" y="256" class="s">marker decoder (OpenCV ArUco)</text><text x="300" y="274" class="s">timing log (R3)</text>
+          <rect class="box" x="730" y="190" width="135" height="92" rx="10"/><text x="797" y="222" text-anchor="middle" class="h">Robot</text><text x="797" y="244" text-anchor="middle" class="s">ESP32-S3</text><text x="797" y="262" text-anchor="middle" class="s">camera 320×240</text>
+          <path class="sig" d="M190 150 H285"/><path class="sig" d="M190 180 H240 V236 H285"/>
+          <text x="105" y="242" text-anchor="middle" class="s">WebSocket + HTTP</text>
+          <path class="sig" d="M615 222 H730"/><text x="622" y="214" class="s">cmd + status</text>
+          <path class="v5" d="M730 258 H615"/><text x="622" y="278" class="s">camera, 5 fps</text>
+          <path d="M450 190 V170" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/><text x="460" y="186" class="s">future: robot cell → cell locks</text>
+        </svg></div>
+        <figcaption>Week 13 demo: first module A (simulation), then module B with the real robot driving and lifting.</figcaption>
+      </figure>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Task</th><th>Owner</th><th>Where it is</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Task">Planner, cell locks, 5 virtual robots, collision log</td><td data-l="Owner">Ameur</td><td data-l="Start"><code>server/sim/</code>: planner, locks, fleet. From <code>fleet_simulation.py</code>; <code>tests/test_planner.py</code> passes</td></tr>
+          <tr><td data-l="Task">Web page: 2D map, robot view, drive, nudge, lift, tasks, blocked aisle, STOP, “Arrived”</td><td data-l="Owner">Ameur, Nazlican (ergonomics)</td><td data-l="Start"><code>dashboard/</code>. Buttons ≥ 60 × 60 px, STOP largest, text + colour. Usability test still to run</td></tr>
+          <tr><td data-l="Task">Robot firmware: Wi-Fi link, safety stop, nudges, lift, camera frames</td><td data-l="Owner">Sidrah</td><td data-l="Start"><code>firmware/DriveOverWiFi</code>: HTTP <code>/cmd</code> and WebSocket on port 81, both built in</td></tr>
+          <tr><td data-l="Task">Marker decoder: cell ID and offset from centre</td><td data-l="Owner">Sidrah</td><td data-l="Start"><code>server/robot/markers.py</code>. Needs OpenCV; check with <code>tests/test_markers.py --synthetic</code></td></tr>
+          <tr><td data-l="Task">Power, motors, servo, lift hardware</td><td data-l="Owner">Alaallah</td><td data-l="Start">Steps 3–8 of this guide</td></tr>
+          <tr><td data-l="Task">Usability test, safety checklist, test records</td><td data-l="Owner">Nazlican</td><td data-l="Start">Step 13</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3>Start it</h3>
+      <div class="code"><button type="button">Copy</button><pre># simulation only (Python 3.10+, nothing to install)
+python3 server/main.py --robot ""
+# with the robot: join the Mac to WareSync-Robot-XXXX first (robot at 192.168.4.1, the default)
+python3 server/main.py            # add --link ws for the WebSocket
+# no robot at hand: a fake one in a second terminal
+python3 tools/fake_robot.py
+python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 8081</pre></div>
+      <p>Open <code>http://localhost:8000</code> on the Mac. On a phone joined to the same network (the robot's Wi-Fi), open the address the server prints. STOP is the big red button (space bar on a Mac). Arrow keys drive while held.</p>
+      <h3>Robot link (same letters everywhere)</h3>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Command</th><th>Meaning</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td class="n"><code>F B L R</code></td><td>Forward, back, spin left, spin right</td><td>Repeated every 200 ms while held. Stops 0.5 s after the last one.</td></tr>
+          <tr><td class="n"><code>NF NB NL NR</code></td><td>Nudge: 1 cm or about 4°</td><td>One short timed pulse for centring on a cell.</td></tr>
+          <tr><td class="n"><code>U D</code></td><td>Lift up, lift down</td><td>Servo moves 1° every 15 ms.</td></tr>
+          <tr><td class="n"><code>S</code></td><td>STOP</td><td>Wheels stop at once. Lift holds its place.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Over HTTP the server calls <code>GET /cmd?c=F&amp;id=12</code>. Over the WebSocket (<code>ws://robot:81/</code>) it sends the text <code>F 12</code>. Both reply <code>{"state":"forward","last":12,"lift":"down"}</code>. The page repeats a held button; the server only forwards it. If the page closes while driving, the server sends <code>S</code> at once, and the robot stops by itself after 0.5 s without commands.</p>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s10a"><span>Simulation runs 5 virtual robots on the 2D page with tasks and blocked aisles.</span></label>
+        <label><input type="checkbox" data-k="s10b"><span>The page sends commands to the real robot and shows its camera and cell.</span></label>
+        <label><input type="checkbox" data-k="s10c"><span>One STOP halts the robot and pauses the simulation.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="files" data-title="Software files">
+      <h2><span class="num">12</span>Software: folders and files</h2>
+      <p class="lead">The project uses <b id="nFold2">13</b> folders and <b id="nFiles2">29</b> files of our own work. All of them are written now; what is left is testing them on the real robot (step 13). Code runs in three places: the robot (C++), the Mac (Python) and the browser (HTML, CSS, JavaScript).</p>
+      <div class="counts">
+        <div class="fig"><span>Folders</span><b id="nFold">13</b></div>
+        <div class="fig"><span>Files in total</span><b id="nFiles">29</b></div>
+        <div class="fig"><span>Written</span><b id="nHave">29</b></div>
+        <div class="fig"><span>Still to write</span><b id="nNew">0</b></div>
+      </div>
+      <h3>The map</h3>
+      <p>Click a folder to open or close it. Click a file to see what it does, who owns it and which files it talks to. Use the buttons to show only one person's files or one place where the code runs.</p>
+      <div class="chips" id="ownerChips" role="group" aria-label="Show files by owner"><span>Owner</span></div>
+      <div class="chips" id="runChips" role="group" aria-label="Show files by where they run"><span>Runs on</span></div>
+      <div class="legend">
+        <span><i class="dot run-esp"></i>Robot (ESP32, C++)</span>
+        <span><i class="dot run-mac"></i>Mac (Python)</span>
+        <span><i class="dot run-web"></i>Browser (HTML, CSS, JS)</span>
+        <span><i class="dot run-doc"></i>Document</span>
+        <span><i class="st have">have</i>written</span>
+        <span><i class="st upd">update</i>written, needs more</span>
+        <span><i class="st new">to write</i>new</span>
+        <span><i class="st gen">made by server</i>generated</span>
+      </div>
+      <div class="fmap">
+        <div class="tree" id="tree" role="tree" aria-label="Project folders and files"></div>
+        <div class="detail" id="fdetail" aria-live="polite"></div>
+      </div>
+      <h3>What to do next</h3>
+      <ol class="do">
+        <li><b>Simulation.</b> Done. <code>python3 tests/test_planner.py</code> gives 0 collisions and 20 of 20 finished with locks on (22 collisions with locks off).</li>
+        <li><b>Server and page.</b> Done. Start <code>python3 server/main.py</code> and open the page on the phone and the Mac. Check the map moves and STOP pauses it.</li>
+        <li><b>Real robot link.</b> Upload the new <code>DriveOverWiFi</code>, start the server with <code>--robot</code>, then try <code>--link ws</code>. Tested so far only with <code>tools/fake_robot.py</code>.</li>
+        <li><b>Markers.</b> OpenCV is set up in <code>.venv</code> and <code>tests/test_markers.py --synthetic</code> passes (25/25 IDs, offset ±0.3 cm, angle ±1°). Run <code>.venv/bin/python tools/make_markers.py</code>, print the sheets at 100%, tape them, then take the photo test under lab light.</li>
+        <li><b>Evidence.</b> Run the scripts in <code>tests/</code>. They write to <code>logs/</code> for the test log in step 13.</li>
+      </ol>
+      <div class="note"><p><b>Rules.</b> One folder per job, one owner per file. Change a message between two files only after telling both owners (Sidrah keeps the interface list). Never commit <code>logs/</code> or a sketch with the real Wi-Fi password. <code>fleet_simulation.py</code> stays in <code>Finished Assignments</code> as the Assignment 2 record.</p></div>
+      <div class="checks"><h4>Done when</h4>
+        <label><input type="checkbox" data-k="s11a"><span>All 7 new folders exist and <code>README.md</code> says how to start each part.</span></label>
+        <label><input type="checkbox" data-k="s11b"><span>Each owner has read the files they own in this map.</span></label>
+      </div>
+    </section>
+
+    <section class="step" id="tests" data-title="Tests">
+      <h2><span class="num">13</span>Run the tests (Weeks 11–12)</h2>
+      <p class="lead">Each test proves one requirement from Assignment 2. Write every result in the test log.</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Req.</th><th>Test</th><th>Pass</th><th>Done</th></tr></thead>
+        <tbody id="testrows"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="step" id="trouble" data-title="Troubleshooting">
+      <h2><span class="num">14</span>Troubleshooting</h2>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Problem">ESP32 resets when the motors or servo start</td><td data-l="Fix">ESP32 shares a rail with the motors or servo. Give it Buck 1 alone. Add the 470–1000 µF capacitor on Buck 2. Check the grounds.</td></tr>
+          <tr><td data-l="Problem">Motors run at boot or never stop</td><td data-l="Fix">ENA/ENB jumpers still on, or the 10 kΩ pull-downs are missing.</td></tr>
+          <tr><td data-l="Problem">One wheel does nothing</td><td data-l="Fix">Check its OUT wires, its ENA/ENB wire and its two IN wires. Run the pin check.</td></tr>
+          <tr><td data-l="Problem">Robot pulls to one side</td><td data-l="Fix">Set <code>TRIM_LEFT</code> / <code>TRIM_RIGHT</code>. Check that both wheels are tight on their shafts.</td></tr>
+          <tr><td data-l="Problem">Motors do not start at low speed</td><td data-l="Fix">Raise <code>NUDGE_DUTY</code> until both wheels start every time.</td></tr>
+          <tr><td data-l="Problem">Servo buzzes or cannot lift</td><td data-l="Fix">Shorten the lever to 30 mm and turn 25°. Check Buck 2 still reads 5.0 V under load.</td></tr>
+          <tr><td data-l="Problem">Robot does not join Wi-Fi</td><td data-l="Fix">Use the robot's own network (leave <code>WIFI_NAME</code> as it is). On a hotspot: 2.4 GHz, check name and password. University login networks do not work.</td></tr>
+          <tr><td data-l="Problem">Upload fails or “XMC flash startup fail”</td><td data-l="Fix">Copy <code>bootloader.bin</code> into the sketch folder. See the ESP32 guide.</td></tr>
+          <tr><td data-l="Problem">Markers are not read</td><td data-l="Fix">Glare or blur. Use matte paper, move lamps, slow down. Backup: press “Arrived”.</td></tr>
+          <tr><td data-l="Problem">Battery runs out early</td><td data-l="Fix">Charge both cells fully. Stop at 6.6 V. Measure the current with the multimeter.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="gut"><div class="in">
+  <p><a href="demo.html">Open the interactive project demo</a> to show what WareSync does.</p>
+  <p>Project files: <code>ESP32-Guide.md</code> (board setup), <code>firmware/RobotBringUp</code> and <code>firmware/DriveOverWiFi</code> (robot sketches), <code>CameraTest/</code> (camera test), <code>Finished Assignments/</code> (proposal, Assignment 2, <code>fleet_simulation.py</code>).</p>
+  <p>Ticks are saved in this browser only. Team 48 · WareSync · Interdisciplinary Design Project.</p>
+</div></footer>
+
+<script>
+{
+  const tests = [
+    ["R1", "20 simulation runs with 5 virtual robots. Collision log + screen recording.", "0 collisions"],
+    ["R2", "50 cell-to-cell moves. Ruler and protractor at each stop.", "±2.5 cm and ±5° in 48 of 50"],
+    ["R3", "1,000 timestamped messages robot ↔ Mac.", "≤150 ms for 95%; page ≤1 cell behind"],
+    ["R4", "20 pickup-carry-drop trials across 3 cells, 150 g pod, 10 mm gauge.", "19 of 20"],
+    ["R5", "10 volunteers: spot a blocked aisle, change a task, press STOP.", "8 of 10 in ≤10 s"],
+    ["R6", "Continuous run with multimeter and reset counter.", "≥30 min, 0 resets"],
+    ["R7", "10 STOP, 10 button-release and 10 Wi-Fi-loss trials, filmed.", "≤1.0 s every time"],
+    ["R8", "Every command on the phone and on the Mac.", "5 of 5 on each"],
+    ["R9", "Add up all verified prices.", "≤3,000 TL"],
+    ["R10", "Same 20 simulation runs as R1.", "20 of 20 finish, no deadlock"],
+    ["R11", "Automatic line following (extra goal).", "3 cells with no help"],
+    ["R12", "Safety checklist before powered floor tests.", "All items ticked"]
+  ];
+  document.getElementById("testrows").innerHTML = tests.map(([r, t, p]) =>
+    `<tr><td data-l="Req." class="n"><b>${r}</b></td><td data-l="Test">${t}</td><td data-l="Pass">${p}</td><td data-l="Done"><input type="checkbox" data-k="t-${r}" aria-label="${r} passed" style="width:20px;height:20px;accent-color:var(--green)"></td></tr>`).join("");
+
+  const cells = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const x = 15 + c * 70, y = 15 + r * 70;
+    cells.push(`<rect x="${x}" y="${y}" width="70" height="70" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><rect x="${x + 23}" y="${y + 18}" width="24" height="24" fill="var(--ink)"/><rect x="${x + 28}" y="${y + 23}" width="7" height="7" fill="var(--card)"/><rect x="${x + 36}" y="${y + 31}" width="6" height="6" fill="var(--card)"/><text x="${x + 35}" y="${y + 60}" text-anchor="middle" class="s">${r * 5 + c}</text>`);
+  }
+  document.getElementById("cells").innerHTML = cells.join("");
+
+  const steps = [...document.querySelectorAll("section.step")];
+  const navHtml = steps.map((s, i) => `<li><a href="#${s.id}" data-step="${s.id}"><i>${i}</i>${s.dataset.title}</a></li>`).join("");
+  document.getElementById("stepnav").innerHTML = navHtml;
+  document.getElementById("stepnav2").innerHTML = steps.map(s => `<li><a href="#${s.id}">${s.dataset.title}</a></li>`).join("");
+
+  // ---------- software map ----------
+  // st: have | upd | new | gen ; run: esp | mac | web | doc
+  const DIRS = {
+    "CameraTest": "Camera bench test over USB. Keep it: it is the quickest way to prove the board and camera still work.",
+    "firmware": "Arduino sketches for the robot's ESP32-S3. Every sketch folder holds its own copy of bootloader.bin.",
+    "firmware/RobotBringUp": "First motor and lift test from the serial monitor, wheels in the air.",
+    "firmware/DriveOverWiFi": "The robot's final firmware. HTTP /cmd for the robot's own page and the WebSocket link on port 81 for the server.",
+    "server": "The Python program on the Mac. One process runs module A (simulation) and module B (real robot) and serves the dashboard.",
+    "server/sim": "Module A: the 2D fleet simulation of 5 virtual robots (R1, R10).",
+    "server/robot": "Module B: talks to the real robot and reads the floor marker under it (R2, R3, R7).",
+    "dashboard": "The one web page for phone and Mac. The server sends these files to the browser.",
+    "tests": "Scripts that make the evidence for the requirement tests in step 13.",
+    "tools": "Helpers, not part of the running system: the marker maker and a fake robot for testing without hardware.",
+    "markers": "Made by tools/make_markers.py: 25 marker pictures and 2 A4 sheets to print. Do not commit.",
+    "logs": "Made by the server when it runs: collision log, timing log, stop tests. Copy what you need into the report. Do not commit this folder.",
+    "website": "This build guide and the project demo site. Open them straight from Finder: no server needed."
+  };
+  const DIR_ST = {CameraTest:"have", firmware:"have", "firmware/RobotBringUp":"have", "firmware/DriveOverWiFi":"have", website:"have",
+    server:"have", "server/sim":"have", "server/robot":"have", dashboard:"have", tests:"have", tools:"have", logs:"gen", markers:"gen"};
+  const FILES = [
+    {p:".gitignore", run:"doc", own:["All"], st:"have", what:"Keeps logs/, markers/, marker photos, .venv and __pycache__ out of git.", to:[]},
+    {p:"README.md", run:"doc", own:["All"], st:"have", what:"Start here. What WareSync is, how to start the server with or without the robot, the fake robot, the markers, the tests and the folders.", to:[]},
+    {p:"ESP32-Guide.md", run:"doc", own:["Sidrah"], st:"have", what:"Board guide: camera, uploads, pins, the bootloader fix, troubleshooting.", to:["firmware/DriveOverWiFi/DriveOverWiFi.ino"]},
+    {p:"CameraTest/CameraTest.ino", run:"esp", own:["Sidrah"], st:"have", what:"Streams 800 × 600 JPEG pictures over the USB cable.", to:["CameraTest/live_camera.py"]},
+    {p:"CameraTest/live_camera.py", run:"mac", own:["Sidrah"], st:"have", what:"Reads pictures from USB and serves the viewer on port 8765. Standard library only.", to:["CameraTest/CameraTest.ino","CameraTest/live_camera.html"]},
+    {p:"CameraTest/live_camera.html", run:"web", own:["Sidrah"], st:"have", what:"The live camera viewer page.", to:["CameraTest/live_camera.py"]},
+    {p:"firmware/RobotBringUp/RobotBringUp.ino", run:"esp", own:["Sidrah","Alaallah"], st:"have", what:"One-letter motor and lift commands from the serial monitor, plus the pin check.", req:"R12", to:[]},
+    {p:"firmware/DriveOverWiFi/DriveOverWiFi.ino", run:"esp", own:["Sidrah"], st:"have", what:"Makes its own Wi-Fi (WareSync-Robot-XXXX, 192.168.4.1) or joins a hotspot. Drive, nudge, lift and STOP, 0.5 s timeout, watchdog, 320 × 240 frames. HTTP /cmd plus a WebSocket on port 81 (text \"F 12\") that replies with state and the last command id. Closing the WebSocket stops the wheels.", req:"R2, R3, R4, R7, R8", to:["server/robot/link.py","server/robot/markers.py"]},
+    {p:"server/main.py", run:"mac", own:["Ameur"], st:"have", what:"Starts everything (standard library only). Serves dashboard/, keeps a WebSocket to each page, runs the simulation clock in a worker thread and sends each button press to module A or B. One STOP stops the robot and pauses the simulation. A page that closes while driving sends S at once.", req:"R5, R7, R8", to:["dashboard/app.js","server/sim/fleet.py","server/robot/link.py","server/robot/markers.py","server/logs.py","server/config.py"]},
+    {p:"server/config.py", run:"mac", own:["Ameur"], st:"have", what:"Every number in one place: grid 5 × 5, cell 30 cm, robot address, ports, 200 ms repeat, 0.5 s timeout, marker dictionary 4×4_50.", to:["server/main.py"]},
+    {p:"server/logs.py", run:"mac", own:["Ameur"], st:"have", what:"Writes timestamped CSV rows into logs/: collisions (R1), message round trips (R3), stop tests (R7).", req:"R1, R3, R7", to:["server/main.py","logs"]},
+    {p:"server/requirements.txt", run:"doc", own:["Ameur"], st:"have", what:"Only for the floor markers: opencv-python and numpy, installed in the project's .venv (Homebrew Python refuses global installs). Start the server with .venv/bin/python to turn the markers on.", to:[]},
+    {p:"server/ws.py", run:"mac", own:["Ameur"], st:"have", what:"A small WebSocket (RFC 6455) with the standard library: the page link in main.py and the robot link in link.py.", to:["server/main.py","server/robot/link.py"]},
+    {p:"server/sim/planner.py", run:"mac", own:["Ameur"], st:"have", what:"Prioritized space-time A*. Plans a path for each virtual robot around the ones planned before it. Start from plan() and central_plan() in fleet_simulation.py.", req:"R1, R10", to:["server/sim/fleet.py","server/sim/locks.py"]},
+    {p:"server/sim/locks.py", run:"mac", own:["Ameur"], st:"have", what:"Cell lock table. A robot enters a cell only after the robot planned before it has left. Later the real robot's cell goes in here too (future HiL).", req:"R1, R10", to:["server/sim/fleet.py","server/sim/planner.py"]},
+    {p:"server/sim/fleet.py", run:"mac", own:["Ameur"], st:"have", what:"The 5 virtual robots: positions, tasks (start → pickup → drop), blocked aisles and task changes. Moves one step per tick and replans when an aisle is blocked.", req:"R1, R5, R10", to:["server/main.py","server/sim/planner.py","server/sim/locks.py"]},
+    {p:"server/robot/link.py", run:"mac", own:["Ameur","Sidrah"], st:"have", what:"Sends F B L R U D S and the nudges NF NB NL NR to the robot with a command id and times each round trip (logs/round_trips.csv). HTTP /cmd or WebSocket (--link ws). A STOP jumps the queue. Also fetches /frame.jpg 5 times a second.", req:"R3, R7, R8", to:["server/main.py","firmware/DriveOverWiFi/DriveOverWiFi.ino"]},
+    {p:"server/robot/markers.py", run:"mac", own:["Sidrah"], st:"have", what:"Fetches /frame.jpg, converts it to grayscale, finds the ArUco marker and returns the cell id and offset from centre. The robot's cell changes only on a confirmed read or an “Arrived” press.", req:"R2, R3", to:["server/main.py","firmware/DriveOverWiFi/DriveOverWiFi.ino"]},
+    {p:"dashboard/index.html", run:"web", own:["Ameur","Nazlican"], st:"have", what:"Page layout: 2D map, robot camera, drive pad, nudge, lift, task list, blocked-aisle switch, “Arrived” and STOP on one screen.", req:"R5, R8", to:["dashboard/style.css","dashboard/app.js","dashboard/map.js"]},
+    {p:"dashboard/style.css", run:"web", own:["Nazlican"], st:"have", what:"Buttons at least 60 × 60 px, STOP the largest, red, with the word STOP. Text and colour together. Same page on phone and Mac.", req:"R5, R8", to:["dashboard/index.html"]},
+    {p:"dashboard/app.js", run:"web", own:["Ameur"], st:"have", what:"Opens the WebSocket, sends button presses (hold = repeat every 200 ms, release = S), shows robot state, round trip, cell, marker read and camera picture. Arrow keys drive, space bar is STOP.", req:"R5, R7, R8", to:["server/main.py","dashboard/map.js"]},
+    {p:"dashboard/map.js", run:"web", own:["Ameur"], st:"have", what:"Draws the 5 × 5 grid, the 5 virtual robots with their numbers, locked cells, blocked aisles and the real robot's cell.", req:"R5", to:["dashboard/app.js"]},
+    {p:"tests/test_planner.py", run:"mac", own:["Ameur"], st:"have", what:"Runs 20 seeded simulations of 5 robots and counts collisions and unfinished runs. Pass: 0 collisions, 20 of 20 finished.", req:"R1, R10", to:["server/sim/fleet.py","logs"]},
+    {p:"tests/test_markers.py", run:"mac", own:["Sidrah"], st:"have", what:"Runs markers.py on saved photos of all 25 markers under lab light (tests/marker_photos/, name starts with the ID) and reports the miss rate. --synthetic checks the decoder on computer-made markers.", req:"R2, R3", to:["server/robot/markers.py"]},
+    {p:"tests/latency_test.py", run:"mac", own:["Ameur","Sidrah"], st:"have", what:"Sends 1,000 timestamped S (stop) commands, so the wheels never move, and reports the 95th-percentile round trip over HTTP or WebSocket. Pass: 150 ms or less.", req:"R3", to:["server/robot/link.py","logs"]},
+    {p:"tools/fake_robot.py", run:"mac", own:["Ameur","Sidrah"], st:"have", what:"A pretend robot on the Mac that answers like DriveOverWiFi (HTTP, WebSocket, 0.5 s stop, test picture). For testing the page and link without hardware.", to:["server/robot/link.py"]},
+    {p:"tools/make_markers.py", run:"mac", own:["Sidrah"], st:"have", what:"Makes the 25 printable ArUco markers (4×4_50, IDs 0–24, 4 cm at 300 dpi) plus 2 A4 sheets, into markers/. Needs OpenCV.", to:[]},
+    {p:"website/index.html", run:"web", own:["All"], st:"have", what:"This build guide with the progress ticks.", to:["website/demo.html"]},
+    {p:"website/demo.html", run:"web", own:["Ameur"], st:"have", what:"The interactive project demo: fleet simulation in the browser, drive the robot model, decision matrix, requirements.", to:["website/index.html"]}
+  ];
+  {
+    const n = st => FILES.filter(f => f.st === st).length;
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set("nFold", Object.keys(DIRS).length); set("nFold2", Object.keys(DIRS).length);
+    set("nFiles", FILES.length); set("nFiles2", FILES.length);
+    set("nHave", n("have") + n("upd")); set("nNew", n("new"));
+  }
+  const ST_TEXT = {have:"have", upd:"update", new:"to write", gen:"made by server"};
+  const RUN_TEXT = {esp:"Robot (ESP32-S3, C++)", mac:"Mac (Python)", web:"Browser", doc:"Document"};
+  const byPath = Object.fromEntries(FILES.map(f => [f.p, f]));
+  const open = new Set(Object.keys(DIRS));
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let selected = "server/main.py", ownerF = "All", runF = "all";
+
+  function matches(f) {
+    return (ownerF === "All" || f.own.includes(ownerF) || f.own.includes("All")) && (runF === "all" || f.run === runF);
+  }
+  function drawTree() {
+    const rows = [];
+    function fileRow(f, depth) {
+      rows.push(`<button type="button" class="${matches(f) ? "" : "dim"}${selected === f.p ? " sel" : ""}" data-file="${f.p}" role="treeitem" style="padding-left:${26 + depth * 18}px"><i class="dot run-${f.run}" title="${RUN_TEXT[f.run]}"></i><span class="nm">${f.p.split("/").pop()}</span><i class="st ${f.st}">${ST_TEXT[f.st]}</i></button>`);
+    }
+    function walk(prefix, depth) {
+      const dirs = Object.keys(DIRS).filter(d => d.split("/").length === depth + 1 && (prefix === "" || d.startsWith(prefix + "/")));
+      dirs.sort().forEach(d => {
+        const kids = FILES.filter(f => f.p.startsWith(d + "/"));
+        const live = kids.some(matches) || (kids.length === 0 && ownerF === "All" && runF === "all");
+        const st = DIR_ST[d] || "new";
+        rows.push(`<button type="button" class="dir${open.has(d) ? " open" : ""}${live ? "" : " dim"}${selected === d ? " sel" : ""}" data-dir="${d}" role="treeitem" aria-expanded="${open.has(d)}" style="padding-left:${8 + depth * 18}px"><span class="tw">▶</span><span class="nm">${d.split("/").pop()}/</span><i class="st ${st}">${ST_TEXT[st]}</i></button>`);
+        if (open.has(d)) {
+          walk(d, depth + 1);
+          FILES.filter(f => f.p.startsWith(d + "/") && f.p.split("/").length === depth + 2).forEach(f => fileRow(f, depth + 1));
+        }
+      });
+    }
+    walk("", 0);
+    FILES.filter(f => !f.p.includes("/")).forEach(f => fileRow(f, 0));
+    document.getElementById("tree").innerHTML = rows.join("");
+  }
+  function drawDetail() {
+    const box = document.getElementById("fdetail");
+    if (DIRS[selected]) {
+      const kids = FILES.filter(f => f.p.startsWith(selected + "/"));
+      const st = DIR_ST[selected] || "new";
+      box.innerHTML = `<h4>${esc(selected)}/</h4><i class="st ${st}">${ST_TEXT[st]}</i><p style="margin-top:10px">${esc(DIRS[selected])}</p>` +
+        `<dl><dt>Holds</dt><dd>${kids.length ? kids.map(k => `<button type="button" class="link" data-go="${k.p}">${esc(k.p.slice(selected.length + 1))}</button>`).join("<br>") : "CSV files the server writes while it runs"}</dd></dl>`;
+      return;
+    }
+    const f = byPath[selected];
+    box.innerHTML = `<h4>${esc(f.p)}</h4><i class="st ${f.st}">${ST_TEXT[f.st]}</i><p style="margin-top:10px">${esc(f.what)}</p><dl>
+      <dt>Runs on</dt><dd><i class="dot run-${f.run}" style="display:inline-block;margin-right:6px"></i>${RUN_TEXT[f.run]}</dd>
+      <dt>Owner</dt><dd>${f.own.join(", ")}</dd>
+      ${f.req ? `<dt>Proves</dt><dd>${f.req}</dd>` : ""}
+      ${f.to.length ? `<dt>Talks to</dt><dd>${f.to.map(t => `<button type="button" class="link" data-go="${t}">${esc(t)}${DIRS[t] ? "/" : ""}</button>`).join("<br>")}</dd>` : ""}
+    </dl>`;
+  }
+  function select(p) {
+    selected = p;
+    const parts = p.split("/");
+    for (let i = 1; i < parts.length + (DIRS[p] ? 1 : 0); i++) open.add(parts.slice(0, i).join("/"));
+    drawTree(); drawDetail();
+  }
+  document.getElementById("tree").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.dir) {
+      const d = b.dataset.dir;
+      if (open.has(d) && selected === d) open.delete(d); else open.add(d);
+      selected = d; drawTree(); drawDetail();
+    } else if (b.dataset.file) {
+      select(b.dataset.file);
+      if (matchMedia("(max-width:820px)").matches) document.getElementById("fdetail").scrollIntoView({block: "nearest", behavior: "smooth"});
+    }
+  });
+  document.getElementById("fdetail").addEventListener("click", e => {
+    const b = e.target.closest("[data-go]"); if (b) select(b.dataset.go);
+  });
+  function chips(id, list, get, set) {
+    const el = document.getElementById(id);
+    el.insertAdjacentHTML("beforeend", list.map(([v, t]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${get() === v}">${t}</button>`).join(""));
+    el.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      set(b.dataset.v);
+      el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.v === b.dataset.v));
+      drawTree();
+    });
+  }
+  chips("ownerChips", [["All","Everyone"],["Ameur","Ameur"],["Sidrah","Sidrah"],["Alaallah","Alaallah"],["Nazlican","Nazlican"]], () => ownerF, v => ownerF = v);
+  chips("runChips", [["all","Everywhere"],["esp","Robot"],["mac","Mac"],["web","Browser"],["doc","Documents"]], () => runF, v => runF = v);
+  select(selected);
+
+  const KEY = "waresync-build-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+  const boxes = [...document.querySelectorAll("input[data-k]")];
+  boxes.forEach(b => { b.checked = !!saved[b.dataset.k]; });
+  function update() {
+    const done = boxes.filter(b => b.checked).length;
+    const pct = Math.round(done * 100 / boxes.length);
+    document.getElementById("pct").textContent = pct + "%";
+    document.getElementById("pctbar").style.width = pct + "%";
+    document.getElementById("pctcount").textContent = done + " of " + boxes.length + " checks ticked";
+    steps.forEach(s => {
+      const inside = [...s.querySelectorAll("input[data-k]")];
+      const link = document.querySelector(`[data-step="${s.id}"]`);
+      if (link) link.classList.toggle("done", inside.length > 0 && inside.every(b => b.checked));
+    });
+  }
+  boxes.forEach(b => b.addEventListener("change", () => {
+    saved[b.dataset.k] = b.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    update();
+  }));
+  update();
+
+  document.querySelectorAll(".code button").forEach(btn => btn.addEventListener("click", async () => {
+    const text = btn.nextElementSibling.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+    catch (e) { btn.textContent = "Select and copy"; }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+  }));
+}
+</script>
+</body>
+</html>
