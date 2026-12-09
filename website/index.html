@@ -11,7 +11,7 @@
 /* VOICE work: a team build manual, calm and exact
    IDEA an engineering datasheet + kit assembly manual for one robot
    PICTURE a large top-down drawing of the finished robot with every part placed and named
-   COLOUR white ground, near-black ink, cobalt title strip and signals, red 7.4 V, orange 5 V
+   COLOUR white ground, near-black ink, cobalt title strip and signals, orange 5 V
    TYPE Space Grotesk 600 for titles + Inter for text
    LAYOUT strip title, then drawing full width with key figures beside it; steps in one column with a sticky step list on wide screens */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--soft:light-dark(#4a5263,#a7b0c6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbea,#2a3350);--blue:light-dark(#1240e0,#6d8bff);--strip:light-dark(#1240e0,#0f2a9c);--red:light-dark(#d1242f,#ff6b6b);--orange:light-dark(#d06a00,#ffaa4d);--green:light-dark(#137a3f,#4cd38a);--card:light-dark(#ffffff,#10152a)}
@@ -146,7 +146,7 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
   <div class="in">
     <div>
       <h1>WareSync robot build guide</h1>
-      <p>Team 48. Build one real robot that drives and lifts a pod from a phone or Mac, then the 2D simulation of 5 virtual robots. This guide follows the Concept 1 design from Assignment 2.</p>
+      <p>Team 48. One USB power bank runs the whole robot: port 1 the ESP32-S3, port 2 the motors and lift. Drive it from a phone or Mac. The fleet simulation runs five virtual robots on the Mac.</p>
     </div>
     <div class="meter" aria-live="polite"><span>Build progress</span><b id="pct">0%</b><div class="bar"><i id="pctbar"></i></div><span id="pctcount" style="font-size:13px;color:#dbe4ff"></span></div>
   </div>
@@ -156,7 +156,7 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
   <figure class="drawing" style="margin:0">
     <div class="scroll">
     <svg viewBox="0 0 760 480" role="img" aria-labelledby="robotTitle">
-      <title id="robotTitle">Top view of the finished robot: battery and caster at the rear, power parts and motor driver in the middle, ESP32 camera board above the wheel axle, servo lift at the front</title>
+      <title id="robotTitle">Planned chassis layout. The rear power bank sends two USB cables forward: one to the ESP32 camera board above the axle, one to the motor driver. The motor driver sits in the middle and the servo lift at the front.</title>
       <!-- floor marker under camera -->
       <rect x="150" y="95" width="420" height="280" rx="26" class="zone" stroke-width="2"/>
       <!-- wheels -->
@@ -167,18 +167,12 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
       <line x1="495" y1="92" x2="495" y2="378" stroke="var(--soft)" stroke-dasharray="5 5"/>
       <!-- caster -->
       <circle cx="180" cy="235" r="15" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="180" cy="235" r="6" fill="var(--soft)"/>
-      <!-- battery -->
-      <rect x="205" y="160" width="110" height="150" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
-      <rect x="215" y="172" width="90" height="56" rx="12" fill="#2e7d5b"/><rect x="215" y="242" width="90" height="56" rx="12" fill="#2e7d5b"/>
-      <text x="260" y="205" text-anchor="middle" style="font-size:12px;fill:#fff">18650</text><text x="260" y="275" text-anchor="middle" style="font-size:12px;fill:#fff">18650</text>
-      <!-- switch + fuse -->
-      <rect x="236" y="104" width="44" height="30" rx="5" fill="var(--red)"/><rect x="250" y="110" width="16" height="18" rx="3" fill="#fff"/>
-      <rect x="180" y="108" width="46" height="18" rx="9" fill="var(--card)" stroke="var(--ink)"/><line x1="188" y1="117" x2="218" y2="117" stroke="var(--ink)"/>
-      <!-- BMS -->
-      <rect x="325" y="205" width="30" height="62" rx="3" fill="#3a6ea5"/>
-      <!-- bucks -->
-      <rect x="330" y="110" width="62" height="40" rx="3" fill="#1d4fa8"/><circle cx="350" cy="130" r="9" fill="#c9d4ea"/><rect x="368" y="120" width="12" height="18" fill="#2b2b2b"/>
-      <rect x="330" y="320" width="62" height="40" rx="3" fill="#1d4fa8"/><circle cx="350" cy="340" r="9" fill="#c9d4ea"/><rect x="368" y="330" width="12" height="18" fill="#2b2b2b"/>
+      <!-- power bank -->
+      <rect x="205" y="150" width="120" height="170" rx="12" fill="#3c4654" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="265" y="232" text-anchor="middle" style="font-size:12px;fill:#fff">power</text><text x="265" y="248" text-anchor="middle" style="font-size:12px;fill:#fff">bank</text>
+      <rect x="319" y="176" width="8" height="14" rx="1" fill="#d9dde3"/>
+      <!-- USB cable from the bank to the ESP32 -->
+      <path d="M327 183 H345 V165 H470 V178" stroke="var(--orange)" stroke-width="3" fill="none"/>
       <!-- L298N -->
       <rect x="368" y="185" width="82" height="96" rx="4" fill="#b32020"/>
       <g fill="#111">
@@ -202,32 +196,28 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
       <rect x="620" y="198" width="120" height="74" rx="6" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="7 5"/>
       <text x="680" y="262" text-anchor="middle" class="s">pod 150 g</text>
       <!-- leaders + labels: two rows on top (y 22 / 44), two rows below (y 446 / 466) -->
-      <g class="lead"><path d="M203 108 V28"/><path d="M258 104 V50"/><path d="M361 110 V28"/><path d="M420 185 V50"/><path d="M495 178 V28"/><path d="M566 200 V60 H640 V50"/><path d="M180 250 V432"/><path d="M260 310 V432"/><path d="M325 236 H318 V432"/><path d="M361 360 V452"/><path d="M434 342 V432"/><path d="M495 412 V452"/></g>
+      <g class="lead"><path d="M360 165 V28"/><path d="M420 185 V50"/><path d="M495 178 V28"/><path d="M566 200 V60 H640 V50"/><path d="M180 250 V432"/><path d="M265 320 V432"/><path d="M434 342 V432"/><path d="M495 412 V452"/></g>
       <g class="t">
-        <text x="203" y="22" text-anchor="middle">Fuse 3 A</text>
-        <text x="258" y="44" text-anchor="middle">Power switch</text>
-        <text x="361" y="22" text-anchor="middle">Buck 1 → ESP32</text>
+        <text x="345" y="22" text-anchor="middle">USB cables</text>
         <text x="420" y="44" text-anchor="middle">L298N</text>
         <text x="495" y="22" text-anchor="middle">ESP32-S3 + camera</text>
         <text x="640" y="44" text-anchor="middle">Servo lift + guides</text>
         <text x="180" y="446" text-anchor="middle">Caster</text>
-        <text x="260" y="446" text-anchor="middle">2S battery</text>
-        <text x="318" y="446" text-anchor="middle">BMS</text>
-        <text x="361" y="466" text-anchor="middle">Buck 2 → servo</text>
+        <text x="265" y="466" text-anchor="middle">Power bank (5 V)</text>
         <text x="434" y="446" text-anchor="middle">Breadboard</text>
         <text x="495" y="466" text-anchor="middle">TT motor + wheel</text>
       </g>
     </svg>
     </div>
-    <figcaption style="font-size:14px;color:var(--soft);margin-top:4px">The finished robot from above. Front is to the right. The camera board sits over the wheel axle and looks down at the floor marker.</figcaption>
+    <figcaption style="font-size:14px;color:var(--soft);margin-top:4px">Planned layout, front to the right. The power bank feeds the ESP32 on port 1 and the L298N, motors and servo on port 2.</figcaption>
   </figure>
   <div class="figs">
-    <div class="fig"><span>Battery, 2S 2600 mAh</span><b>7.4 V</b></div>
+    <div class="fig"><span>Power</span><b>5 V USB power bank</b></div>
     <div class="fig"><span>Top speed</span><b>≤ 0.25 m/s</b></div>
     <div class="fig"><span>Lift a 150 g pod</span><b>≥ 10 mm</b></div>
     <div class="fig"><span>Stop with no command</span><b>0.5 s</b></div>
-    <div class="fig"><span>Run time</span><b>≥ 30 min</b></div>
-    <div class="two"><b>Two separate tests</b>The 5 virtual robots run in the 2D simulation (R1, R10). The real robot is tested alone for driving, lifting, messages, stopping and battery. No camera above the grid.</div>
+    <div class="fig"><span>Run-time target</span><b>≥ 30 min</b></div>
+    <div class="two"><b>Two separate tests</b>The 5 virtual robots run in the 2D simulation (R1, R10). The real robot is tested alone for driving, lifting, messages, stopping and run time. No camera above the grid.</div>
   </div>
 </div>
 
@@ -238,17 +228,15 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
 
     <section class="step" id="safety" data-title="Before you start">
       <h2><span class="num">0</span>Before you start</h2>
-      <p class="lead">Read this once as a team. These rules come from the hazard table (H1–H9) and requirement R12.</p>
+      <p class="lead">The power bank is the only power source. Pulling its two cables switches everything off, so keep them within reach.</p>
       <div class="cols">
         <div>
           <h3>Safety rules</h3>
           <ol class="do">
-            <li>Charge the 18650 cells <b>outside the robot</b>, in the lab charger, and stay near them. Never use a dented or warm cell.</li>
-            <li>Turn the power switch <b>off</b> before you touch wires, wheels or the lever.</li>
+            <li>Charge the power bank <b>off the robot</b> with its own charger. Never use a swollen, dented or hot power bank.</li>
+            <li>Unplug both power bank cables before you change any wiring.</li>
             <li>First motor tests with the <b>wheels in the air</b> on a box. Floor tests only on the floor, never on a table.</li>
-            <li>Motor current never goes through the breadboard or thin jumper wires. Use thick wire for power.</li>
-            <li>Set each 5 V converter with a multimeter <b>before</b> you connect anything to it.</li>
-            <li>Red wire = positive, black wire = ground. Label every power wire.</li>
+            <li>Check the cut cable's +5 V and polarity with the meter before it goes into the L298N. Motor current flows from that cable into the L298N terminals, never through the ESP32.</li>
             <li>Stick the label “Student prototype. Not for real warehouse use.” on the robot.</li>
           </ol>
         </div>
@@ -256,9 +244,9 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
           <h3>Tools</h3>
           <ol class="do">
             <li>Multimeter (voltage and current)</li>
-            <li>Small screwdrivers (the converters have a tiny brass screw)</li>
+            <li>Small screwdriver for the L298N screw terminals</li>
             <li>Wire stripper, side cutter, heat-shrink or tape</li>
-            <li>Soldering iron for the battery holder and switch wires (or screw terminals)</li>
+            <li>Soldering iron, only if the motor wires are not already fitted</li>
             <li>Hot glue, double-sided tape, zip ties</li>
             <li>Ruler, protractor, kitchen scale, 10 mm gauge block (for the tests)</li>
             <li>A Mac with Arduino IDE 2 and Python 3, a phone (the robot makes its own Wi-Fi)</li>
@@ -273,7 +261,7 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
 
     <section class="step" id="parts" data-title="Parts">
       <h2><span class="num">1</span>Get the parts</h2>
-      <p class="lead">Prices from the Assignment 2 bill of materials. Full prototype: <b>2,851.63 TL</b>, under the 3,000 TL limit (R9).</p>
+      <p class="lead">The instructor approved a USB power bank as the robot's only power source. We already have it, so power costs <b>0 TL</b>. Only the lift and pod materials (60 TL) and the floor grid (50 TL) are left to buy.</p>
       <div class="scroll">
       <table class="stack">
         <thead><tr><th>Part</th><th>Qty</th><th>Status</th><th>What it does</th></tr></thead>
@@ -282,21 +270,20 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
           <tr><td data-l="Part">2WD chassis kit (plate, 2 TT motors, wheels, caster)</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Body and drive</td></tr>
           <tr><td data-l="Part">L298N motor driver</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Turns ESP32 signals into motor power</td></tr>
           <tr><td data-l="Part">MG90S metal-gear servo</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Moves the lift lever</td></tr>
-          <tr><td data-l="Part">BB-801 breadboard</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Signal wires and the two pull-down resistors</td></tr>
+          <tr><td data-l="Part">BB-801 breadboard</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Joins the servo power and ground wires</td></tr>
           <tr><td data-l="Part">Jumper wires (3 × 20)</td><td data-l="Qty" class="n">60</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Signal wires only</td></tr>
-          <tr><td data-l="Part">18650 Li-ion cell, 3.7 V, 2600 mAh</td><td data-l="Qty" class="n">2</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">7.4 V battery pack</td></tr>
-          <tr><td data-l="Part">2S BMS protection board, 4 A</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Stops over-charge, over-discharge and short circuits</td></tr>
-          <tr><td data-l="Part">LM2596S buck converter</td><td data-l="Qty" class="n">2</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Two separate 5.0 V rails</td></tr>
-          <tr><td data-l="Part">2-cell holder, 3 A fuse + holder, 3 A switch, thick wire, capacitors, 2 × 10 kΩ</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Power wiring and protection</td></tr>
+          <tr><td data-l="Part">5 V USB power bank (2 ports, ≥ 2 A each, ≥ 5,000 mAh)</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Powers the whole robot</td></tr>
+          <tr><td data-l="Part">USB-C data cable</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Port 1 to the ESP32; also for uploads from the Mac</td></tr>
+          <tr><td data-l="Part">Spare USB cable to cut open</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Port 2 to the L298N (motors, servo)</td></tr>
           <tr><td data-l="Part">Lever linkage and 150 g test pod materials</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Lift arm, guides, pod</td></tr>
           <tr><td data-l="Part">Printed floor markers and matte tape</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">5 × 5 grid with 25 markers</td></tr>
         </tbody>
       </table>
       </div>
-      <p>Already available at 0 TL: lab 18650 charger, Mac, phone, Wi-Fi router. Optional later: two IR line sensors (about 100 TL) only for R11 or as a camera backup.</p>
+      <p>Parts we have (2,065.01 TL) plus the 110 TL above make <b>2,175.01 TL</b>, leaving 824.99 TL under the 3,000 TL limit.</p>
       <div class="checks"><h4>Done when</h4>
-        <label><input type="checkbox" data-k="s1a"><span>All parts are on the bench and counted.</span></label>
-        <label><input type="checkbox" data-k="s1b"><span>Both cells measure 3.6–4.2 V and look undamaged.</span></label>
+        <label><input type="checkbox" data-k="parts-usb-plan"><span>Every part on the list is on the table.</span></label>
+        <label><input type="checkbox" data-k="parts-usb-ready"><span>The power bank is charged and the USB-C cable fits the board’s TTL/UART socket.</span></label>
       </div>
     </section>
 
@@ -321,14 +308,14 @@ python3 live_camera.py</pre></div>
 
     <section class="step" id="chassis" data-title="Chassis">
       <h2><span class="num">3</span>Build the chassis</h2>
-      <p class="lead">Wheels at the front, caster and battery at the back. This keeps the robot from tipping forward when it carries the pod (1.7 times margin in the Assignment 2 check).</p>
+      <p class="lead">Mount the wheels at the front and the caster and power bank at the rear. Leave room to unplug both USB cables.</p>
       <ol class="do">
         <li>Fix the two TT motors to the plate with their brackets, <b>at the front end</b>. Turn the motor terminals inward so the wires are short.</li>
         <li>Solder or crimp a red and a black wire to each motor. Leave 15 cm. Twist each pair.</li>
         <li>Press the wheels on the motor shafts. Fit the caster at the back.</li>
         <li>Leave the front edge free for the lift, and the area above the wheel axle free for the ESP32 camera bracket.</li>
-        <li>Plan the layout from the drawing at the top of this page: battery at the back, power parts and L298N in the middle, breadboard beside the L298N.</li>
-        <li>Do not use the 4 × AA holder from the kit. Our battery is the 2S 18650 pack.</li>
+        <li>Plan the layout from the drawing at the top of this page: power bank at the back, L298N in the middle, breadboard beside the L298N.</li>
+        <li>Secure the power bank with zip ties or double-sided tape, ports facing forward. Route both cables clear of the wheels and the lift.</li>
       </ol>
       <div class="checks"><h4>Done when</h4>
         <label><input type="checkbox" data-k="s3a"><span>Both wheels spin freely by hand and the robot rolls straight when pushed.</span></label>
@@ -341,126 +328,81 @@ python3 live_camera.py</pre></div>
       <p class="lead">Every part, every terminal and every wire on one drawing. Pick a part to light up only its wires. Steps 5 and 6 then build it piece by piece.</p>
       <div class="chips" id="circChips" role="group" aria-label="Show the wires of one part"><span>Show:</span></div>
       <figure class="diagram circ"><div class="scroll">
-        <svg viewBox="0 0 1180 740" role="img" aria-labelledby="circT" id="circSvg">
-          <title id="circT">Full robot circuit. Battery pack to 2S BMS, then 3 A fuse and switch to a 7.4 V rail. The rail feeds the L298N 12V terminal, Buck 1 and Buck 2. Buck 1 gives 5 V to the ESP32 5V pin. Buck 2 gives 5 V to the L298N 5V terminal and the servo red wire, with a 470 to 1000 microfarad capacitor. ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to L298N ENA, IN1, IN2, IN3, IN4 and ENB, with 10 kilo-ohm pull-downs on ENA and ENB. GPIO 2 goes to the servo orange wire. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor. All grounds join one bus.</title>
+        <svg viewBox="0 0 1000 650" role="img" aria-labelledby="circT" id="circSvg">
+          <title id="circT">Full robot circuit on one USB power bank. Port 1 goes over a USB-C cable to the ESP32. Port 2 goes over a cut USB cable: red +5 V to the L298N 12V terminal, black to the L298N GND terminal. A short wire links the L298N 12V and 5V terminals, with the 5V-EN jumper off. The L298N 5V terminal also feeds the servo red wire. ESP32 GND goes to the L298N GND terminal. ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to L298N ENA, IN1, IN2, IN3, IN4 and ENB. GPIO 2 goes to the servo orange wire. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
 
-          <!-- battery + BMS + fuse + switch -->
+          <!-- power bank -->
           <g data-parts="power">
-            <rect class="box" x="20" y="30" width="160" height="120" rx="8"/>
-            <text x="98" y="70" text-anchor="middle" class="h">Battery pack</text>
-            <text x="98" y="92" text-anchor="middle" class="s">2 × 18650 in series</text>
-            <text x="98" y="110" text-anchor="middle" class="s">7.4 V (8.4 V full)</text>
-            <path class="v74" d="M180 60 H220"/><path d="M180 90 H220" stroke="var(--soft)" stroke-width="2" fill="none"/><path class="gnd" d="M180 120 H220"/>
-            <text x="200" y="53" text-anchor="middle" class="s">+</text><text x="200" y="84" text-anchor="middle" class="s">mid</text><text x="200" y="114" text-anchor="middle" class="s">−</text>
-            <rect class="box" x="220" y="30" width="150" height="120" rx="8"/>
-            <text x="295" y="84" text-anchor="middle" class="h">2S BMS</text><text x="295" y="102" text-anchor="middle" class="s">4 A</text>
-            <g class="s"><text x="228" y="64">B+</text><text x="228" y="94">BM</text><text x="228" y="124">B−</text><text x="362" y="64" text-anchor="end">P+</text><text x="362" y="124" text-anchor="end">P−</text></g>
-            <path class="gnd" d="M370 120 H390 V130 M381 130 h18 M384 134 h12 M387 138 h6"/>
-            <path class="v74" d="M370 60 H410"/>
-            <rect class="box" x="410" y="42" width="80" height="36" rx="6"/><text x="450" y="65" text-anchor="middle" class="t">Fuse 3 A</text>
-            <path class="v74" d="M490 60 H520"/>
-            <rect class="box" x="520" y="42" width="90" height="36" rx="6"/><text x="565" y="65" text-anchor="middle" class="t">Switch</text>
+            <rect class="box" x="20" y="30" width="220" height="130" rx="10"/>
+            <text x="130" y="72" text-anchor="middle" class="h">USB power bank</text>
+            <text x="130" y="94" text-anchor="middle" class="s">5 V · 2 USB ports</text>
+            <text x="130" y="112" text-anchor="middle" class="s">≥ 2 A per port, ≥ 5,000 mAh</text>
+            <rect x="232" y="49" width="10" height="22" rx="2" fill="var(--ink)"/><rect x="232" y="116" width="10" height="24" rx="2" fill="var(--ink)"/>
+            <text x="250" y="52" class="s">port 1</text><text x="250" y="108" class="s">port 2 · cut USB cable</text>
           </g>
-          <!-- 7.4 V rail -->
-          <path class="v74" d="M610 60 H1150" data-parts="power buck1 buck2 l298n"/>
-          <text x="1150" y="46" text-anchor="end" class="t" style="fill:var(--red);font-weight:600" data-parts="power buck1 buck2 l298n">7.4 V switched rail</text>
-          <g data-parts="power l298n"><path class="v74" d="M640 60 V260 H420 V300"/><circle cx="640" cy="60" r="5" fill="var(--red)"/></g>
-
-          <!-- Buck 2 -->
-          <g data-parts="power buck2"><path class="v74" d="M700 60 V100"/><circle cx="700" cy="60" r="5" fill="var(--red)"/></g>
-          <g data-parts="buck2">
-            <rect class="box" x="670" y="100" width="160" height="130" rx="8"/>
-            <text x="750" y="142" text-anchor="middle" class="h">Buck 2 · LM2596S</text>
-            <text x="750" y="160" text-anchor="middle" class="s">set to 5.0 V</text>
-            <text x="750" y="176" text-anchor="middle" class="s">servo + L298N logic</text>
-            <g class="s"><text x="678" y="118">IN+</text><text x="678" y="214">IN−</text><text x="800" y="222" text-anchor="middle">OUT+</text><text x="822" y="194" text-anchor="end">OUT−</text></g>
-            <path class="gnd" d="M670 210 H655 V220 M646 220 h18 M649 224 h12 M652 228 h6"/>
-            <path class="gnd" d="M830 190 H848 V200 M839 200 h18 M842 204 h12 M845 208 h6"/>
+          <g data-parts="power esp"><path class="v5" d="M242 60 H900 V200"/><text x="570" y="52" text-anchor="middle" class="s halo">USB-C cable → ESP32 only</text></g>
+          <g data-parts="power l298n">
+            <path class="v5" d="M242 135 H420 V200"/><path class="gnd" d="M242 120 H480 V200"/>
+            <text x="412" y="182" text-anchor="end" class="s halo">red +5 V</text><text x="488" y="182" class="s halo">black</text>
           </g>
-          <g data-parts="buck2 l298n"><path class="v5" d="M800 230 V275 H560 V300"/></g>
-          <g data-parts="buck2 servo"><path class="v5" d="M800 255 H870"/><circle cx="800" cy="255" r="4.5" fill="var(--orange)"/><rect class="tag" x="870" y="245" width="62" height="20" rx="10"/><text x="901" y="259" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-B</text></g>
-
-          <!-- Buck 1 -->
-          <g data-parts="power buck1"><path class="v74" d="M990 60 V100"/><circle cx="990" cy="60" r="5" fill="var(--red)"/></g>
-          <g data-parts="buck1">
-            <rect class="box" x="960" y="100" width="160" height="130" rx="8"/>
-            <text x="1040" y="142" text-anchor="middle" class="h">Buck 1 · LM2596S</text>
-            <text x="1040" y="160" text-anchor="middle" class="s">set to 5.0 V</text>
-            <text x="1040" y="176" text-anchor="middle" class="s">ESP32 only</text>
-            <g class="s"><text x="968" y="118">IN+</text><text x="968" y="214">IN−</text><text x="1090" y="222" text-anchor="middle">OUT+</text><text x="1112" y="194" text-anchor="end">OUT−</text></g>
-            <path class="gnd" d="M960 210 H945 V220 M936 220 h18 M939 224 h12 M942 228 h6"/>
-            <path class="gnd" d="M1120 190 H1138 V200 M1129 200 h18 M1132 204 h12 M1135 208 h6"/>
-          </g>
-          <path class="v5" d="M1090 230 V300" data-parts="buck1 esp"/>
+          <!-- shared ground -->
+          <g data-parts="esp l298n"><path class="gnd" d="M480 160 H780 V200"/><circle cx="480" cy="160" r="5" fill="var(--ink)"/><text x="640" y="152" text-anchor="middle" class="s halo" style="font-weight:600">GND to GND</text></g>
 
           <!-- L298N -->
           <g data-parts="l298n">
-            <rect class="box" x="380" y="300" width="240" height="320" rx="8"/>
-            <g class="s" text-anchor="middle"><text x="420" y="318">12V</text><text x="480" y="318">GND</text><text x="560" y="318">5V</text></g>
-            <path class="gnd" d="M480 300 V290 M471 290 h18 M474 286 h12 M477 282 h6"/>
-            <g class="s"><text x="390" y="364">OUT1</text><text x="390" y="404">OUT2</text><text x="390" y="524">OUT3</text><text x="390" y="564">OUT4</text></g>
-            <g class="s" text-anchor="end"><text x="610" y="364">ENA</text><text x="610" y="404">IN1</text><text x="610" y="444">IN2</text><text x="610" y="484">IN3</text><text x="610" y="524">IN4</text><text x="610" y="564">ENB</text></g>
-            <text x="500" y="440" text-anchor="middle" class="h">L298N</text>
-            <text x="500" y="458" text-anchor="middle" class="s">motor driver</text>
-            <text x="500" y="590" text-anchor="middle" class="s">Jumpers OFF: 5V-EN, ENA, ENB</text>
-            <text x="500" y="607" text-anchor="middle" class="s">12V terminal takes 7.4 V</text>
+            <rect class="box" x="380" y="200" width="240" height="320" rx="8"/>
+            <g class="s"><text x="426" y="222">12V</text><text x="486" y="222">GND</text><text x="566" y="222">5V</text></g>
+            <g class="s"><text x="390" y="269">OUT1</text><text x="390" y="309">OUT2</text><text x="390" y="409">OUT3</text><text x="390" y="449">OUT4</text></g>
+            <g class="s" text-anchor="end"><text x="610" y="254">ENA</text><text x="610" y="294">IN1</text><text x="610" y="334">IN2</text><text x="610" y="374">IN3</text><text x="610" y="414">IN4</text><text x="610" y="454">ENB</text></g>
+            <text x="500" y="345" text-anchor="middle" class="h">L298N</text>
+            <text x="500" y="363" text-anchor="middle" class="s">motor driver</text>
+            <text x="500" y="490" text-anchor="middle" class="s">Jumpers OFF: 5V-EN, ENA, ENB</text>
+            <text x="500" y="508" text-anchor="middle" class="s">12V terminal takes the 5 V</text>
           </g>
+          <g data-parts="power l298n"><path class="v5" d="M420 200 V240 H560 V200"/><text x="490" y="258" text-anchor="middle" class="s">link wire</text></g>
+          <g data-parts="l298n servo"><path class="v5" d="M560 200 V180 H610"/><rect class="tag" x="610" y="170" width="64" height="20" rx="10"/><text x="642" y="184" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-S</text></g>
 
           <!-- motors -->
           <g data-parts="motors l298n">
-            <path class="mot" d="M380 360 H262 M380 400 H262 M380 520 H262 M380 560 H262"/>
-            <circle cx="230" cy="380" r="38" class="box"/><text x="230" y="377" text-anchor="middle" class="h">M</text><text x="230" y="395" text-anchor="middle" class="s">left</text>
-            <circle cx="230" cy="540" r="38" class="box"/><text x="230" y="537" text-anchor="middle" class="h">M</text><text x="230" y="555" text-anchor="middle" class="s">right</text>
-            <text x="230" y="440" text-anchor="middle" class="s">Left TT motor</text><text x="230" y="600" text-anchor="middle" class="s">Right TT motor</text>
+            <path class="mot" d="M380 265 H232 M380 305 H232 M380 405 H232 M380 445 H232"/>
+            <circle cx="200" cy="285" r="38" class="box"/><text x="200" y="282" text-anchor="middle" class="h">M</text><text x="200" y="300" text-anchor="middle" class="s">left</text>
+            <circle cx="200" cy="425" r="38" class="box"/><text x="200" y="422" text-anchor="middle" class="h">M</text><text x="200" y="440" text-anchor="middle" class="s">right</text>
+            <text x="200" y="342" text-anchor="middle" class="s">Left TT motor</text><text x="200" y="482" text-anchor="middle" class="s">Right TT motor</text>
           </g>
 
           <!-- signals ESP32 -> L298N -->
-          <g data-parts="esp l298n">
-            <g class="sig"><path d="M620 360 H900"/><path d="M620 400 H900"/><path d="M620 440 H900"/><path d="M620 480 H900"/><path d="M620 520 H900"/><path d="M620 560 H900"/></g>
-            <g class="gnd" stroke-width="2">
-              <path d="M720 360 V352 l-6 -4 l12 -6 l-12 -6 l12 -6 l-12 -6 l6 -4 V313 M711 313 h18 M714 309 h12 M717 305 h6"/>
-              <path d="M720 560 V568 l-6 4 l12 6 l-12 6 l12 6 l-12 6 l6 4 V606 M711 606 h18 M714 610 h12 M717 614 h6"/>
-            </g>
-            <circle cx="720" cy="360" r="4.5" fill="var(--blue)"/><circle cx="720" cy="560" r="4.5" fill="var(--blue)"/>
-            <text x="734" y="340" class="s halo">10 kΩ (breadboard)</text><text x="734" y="592" class="s halo">10 kΩ (breadboard)</text>
-          </g>
+          <g data-parts="esp l298n" class="sig"><path d="M620 250 H720"/><path d="M620 290 H720"/><path d="M620 330 H720"/><path d="M620 370 H720"/><path d="M620 410 H720"/><path d="M620 450 H720"/></g>
 
           <!-- ESP32 -->
           <g data-parts="esp">
-            <rect class="box" x="900" y="300" width="220" height="360" rx="8"/>
-            <g class="s" text-anchor="middle"><text x="1000" y="318">GND</text><text x="1090" y="318">5V</text></g>
-            <path class="gnd" d="M1000 300 V290 M991 290 h18 M994 286 h12 M997 282 h6"/>
-            <g class="t"><text x="910" y="365">GPIO 1</text><text x="910" y="405">GPIO 21</text><text x="910" y="445">GPIO 47</text><text x="910" y="485">GPIO 41</text><text x="910" y="525">GPIO 42</text><text x="910" y="565">GPIO 14</text><text x="910" y="625">GPIO 2</text></g>
-            <text x="1048" y="405" text-anchor="middle" class="h">ESP32-S3</text>
-            <text x="1048" y="423" text-anchor="middle" class="s">N16R8 board</text>
-            <text x="1048" y="470" text-anchor="middle" class="s">OV3660 camera</text>
-            <text x="1048" y="486" text-anchor="middle" class="s">on its ribbon</text>
-            <text x="1048" y="560" text-anchor="middle" class="s">USB-C TTL/UART:</text>
-            <text x="1048" y="576" text-anchor="middle" class="s">uploads only,</text>
-            <text x="1048" y="592" text-anchor="middle" class="s">switch OFF</text>
+            <rect class="box" x="720" y="200" width="250" height="320" rx="8"/>
+            <g class="s" text-anchor="middle"><text x="780" y="218">GND</text><text x="900" y="218">USB-C</text></g>
+            <g class="t"><text x="730" y="255">GPIO 1</text><text x="730" y="295">GPIO 21</text><text x="730" y="335">GPIO 47</text><text x="730" y="375">GPIO 41</text><text x="730" y="415">GPIO 42</text><text x="730" y="455">GPIO 14</text><text x="730" y="495">GPIO 2</text></g>
+            <text x="890" y="330" text-anchor="middle" class="h">ESP32-S3</text>
+            <text x="890" y="348" text-anchor="middle" class="s">N16R8 board</text>
+            <text x="890" y="380" text-anchor="middle" class="s">OV3660 camera</text>
+            <text x="890" y="396" text-anchor="middle" class="s">on its ribbon</text>
+            <text x="890" y="470" text-anchor="middle" class="s" style="font-weight:600">5V, 3V3 pins: empty</text>
           </g>
 
           <!-- servo -->
-          <path class="sig" d="M900 620 H880 V680 H860" data-parts="esp servo"/>
+          <path class="sig" d="M720 490 H700 V595 H690" data-parts="esp servo"/>
           <g data-parts="servo">
-            <text x="780" y="642" text-anchor="middle" class="h">MG90S servo (lift)</text>
-            <rect class="box" x="700" y="650" width="160" height="70" rx="8"/>
-            <g class="s"><text x="708" y="672">red</text><text x="708" y="704">brown</text><text x="852" y="684" text-anchor="end">orange</text></g>
-            <path class="gnd" d="M700 700 H685 V710 M676 710 h18 M679 714 h12 M682 718 h6"/>
-            <path class="gnd" stroke-width="2" d="M660 668 V680 M650 680 h20 M650 686 h20 M660 686 V694 M651 694 h18 M654 698 h12 M657 702 h6"/>
-            <text x="674" y="680" class="s">+</text>
-            <text x="646" y="722" text-anchor="end" class="s">470–1000 µF</text>
+            <text x="600" y="550" text-anchor="middle" class="h">MG90S servo (lift)</text>
+            <rect class="box" x="510" y="560" width="180" height="70" rx="8"/>
+            <g class="s"><text x="518" y="582">red</text><text x="518" y="618">brown</text><text x="682" y="599" text-anchor="end">orange</text></g>
+            <path class="gnd" d="M510 612 H492 V620 M483 620 h18 M486 624 h12 M489 628 h6"/>
           </g>
-          <g data-parts="servo buck2"><path class="v5" d="M700 668 H640"/><circle cx="660" cy="668" r="4" fill="var(--orange)"/><rect class="tag" x="576" y="658" width="64" height="20" rx="10"/><text x="608" y="672" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-B</text></g>
+          <g data-parts="servo l298n"><path class="v5" d="M510 578 H470"/><rect class="tag" x="406" y="568" width="64" height="20" rx="10"/><text x="438" y="582" text-anchor="middle" class="s" style="fill:var(--orange);font-weight:600">5 V-S</text></g>
 
           <!-- legend -->
           <g>
-            <path class="v74" d="M24 660 H64"/><text x="72" y="665" class="s">7.4 V battery</text>
-            <path class="v5" d="M24 684 H64"/><text x="72" y="689" class="s">5.0 V from a buck</text>
-            <path class="sig" d="M190 660 H230"/><text x="238" y="665" class="s">3.3 V signal</text>
-            <path class="mot" d="M190 684 H230"/><text x="238" y="689" class="s">motor wire</text>
-            <path class="gnd" d="M44 702 V712 M35 712 h18 M38 716 h12 M41 720 h6"/><text x="72" y="716" class="s">GND: every symbol joins one ground bus</text>
-            <text x="72" y="736" class="s">Same tag (5 V-B) = same wire</text>
+            <path class="v5" d="M24 566 H64"/><text x="72" y="571" class="s">5 V from the power bank</text>
+            <path class="sig" d="M24 590 H64"/><text x="72" y="595" class="s">3.3 V signal</text>
+            <path class="mot" d="M24 614 H64"/><text x="72" y="619" class="s">motor wire</text>
+            <path class="gnd" d="M230 566 H262"/><text x="270" y="571" class="s">ground</text>
+            <path class="gnd" d="M246 582 V590 M237 590 h18 M240 594 h12 M243 598 h6"/><text x="270" y="597" class="s">to L298N GND</text>
+            <text x="230" y="622" class="s">Same tag = same wire</text>
           </g>
         </svg></div>
         <figcaption>Click a part above, or on the drawing, to show only its wires. A dot is a joint. Wires that cross without a dot are not joined. If a wheel turns backwards, swap that motor's two wires at the OUT terminals.</figcaption>
@@ -471,38 +413,29 @@ python3 live_camera.py</pre></div>
       <table class="stack" id="circTable">
         <thead><tr><th>From (part · terminal)</th><th>To (part · terminal)</th><th>Wire</th><th>Why</th></tr></thead>
         <tbody>
-          <tr data-parts="power"><td data-l="From">Battery · + (end of cell 2)</td><td data-l="To">BMS · B+</td><td data-l="Wire">Thick, red</td><td data-l="Why">Pack plus</td></tr>
-          <tr data-parts="power"><td data-l="From">Battery · middle (between cells)</td><td data-l="To">BMS · BM</td><td data-l="Wire">Thin</td><td data-l="Why">BMS watches each cell</td></tr>
-          <tr data-parts="power"><td data-l="From">Battery · − (end of cell 1)</td><td data-l="To">BMS · B−</td><td data-l="Wire">Thick, black</td><td data-l="Why">Pack minus</td></tr>
-          <tr data-parts="power"><td data-l="From">BMS · P+</td><td data-l="To">Fuse 3 A · in</td><td data-l="Wire">Thick, red</td><td data-l="Why">Protected plus</td></tr>
-          <tr data-parts="power"><td data-l="From">Fuse · out</td><td data-l="To">Switch · in</td><td data-l="Wire">Thick, red</td><td data-l="Why">Main on/off</td></tr>
-          <tr data-parts="power buck1 buck2 l298n"><td data-l="From">Switch · out</td><td data-l="To">7.4 V rail</td><td data-l="Wire">Thick, red</td><td data-l="Why">Feeds everything below</td></tr>
-          <tr data-parts="power l298n"><td data-l="From">7.4 V rail</td><td data-l="To">L298N · 12V terminal</td><td data-l="Wire">Thick, red</td><td data-l="Why">Motor power</td></tr>
-          <tr data-parts="power buck1"><td data-l="From">7.4 V rail</td><td data-l="To">Buck 1 · IN+</td><td data-l="Wire">Thick, red</td><td data-l="Why">ESP32 supply</td></tr>
-          <tr data-parts="power buck2"><td data-l="From">7.4 V rail</td><td data-l="To">Buck 2 · IN+</td><td data-l="Wire">Thick, red</td><td data-l="Why">Servo and logic supply</td></tr>
-          <tr data-parts="buck1 esp"><td data-l="From">Buck 1 · OUT+ (5.0 V)</td><td data-l="To">ESP32 · 5V pin</td><td data-l="Wire">Orange</td><td data-l="Why">Nothing else on this rail</td></tr>
-          <tr data-parts="buck2 l298n"><td data-l="From">Buck 2 · OUT+ (5.0 V)</td><td data-l="To">L298N · 5V terminal</td><td data-l="Wire">Orange</td><td data-l="Why">L298N logic. Pull off the 5V-EN jumper first</td></tr>
-          <tr data-parts="buck2 servo"><td data-l="From">Buck 2 · OUT+ (5.0 V)</td><td data-l="To">Servo · red</td><td data-l="Wire">Orange</td><td data-l="Why">Servo power</td></tr>
-          <tr data-parts="buck2 servo"><td data-l="From">Capacitor 470–1000 µF · + (long leg)</td><td data-l="To">Servo red / Buck 2 OUT+; stripe (−) to GND</td><td data-l="Wire">Short legs</td><td data-l="Why">Absorbs servo current spikes</td></tr>
-          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 1</td><td data-l="To">L298N · ENA input pin</td><td data-l="Wire">Jumper, via breadboard</td><td data-l="Why">Left speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
-          <tr data-parts="esp l298n"><td data-l="From">ENA wire (breadboard row)</td><td data-l="To">10 kΩ resistor → GND rail</td><td data-l="Wire">Resistor</td><td data-l="Why">Motor stays off while the ESP32 starts</td></tr>
+          <tr data-parts="power esp"><td data-l="From">Power bank · port 1</td><td data-l="To">ESP32 · the USB-C socket you upload with</td><td data-l="Wire">USB-C data cable</td><td data-l="Why">ESP32 power on its own port, so motor and servo spikes cannot reset it. Plug in first</td></tr>
+          <tr data-parts="power l298n"><td data-l="From">Power bank · port 2 · cut cable red (+5 V)</td><td data-l="To">L298N · 12V terminal</td><td data-l="Wire">The cable's own wire</td><td data-l="Why">Motor power. Check + with the meter first. 5 V is enough; 12 V is only the maximum</td></tr>
+          <tr data-parts="power l298n"><td data-l="From">Cut cable · black (GND)</td><td data-l="To">L298N · GND terminal</td><td data-l="Wire">The cable's own wire</td><td data-l="Why">Ground. Cut the white and green wires short and tape them</td></tr>
+          <tr data-parts="power l298n"><td data-l="From">L298N · 12V terminal</td><td data-l="To">L298N · 5V terminal</td><td data-l="Wire">Short wire</td><td data-l="Why">L298N logic gets the same 5 V. Pull off the 5V-EN jumper first: its own regulator needs about 7 V</td></tr>
+          <tr data-parts="l298n servo"><td data-l="From">L298N · 5V terminal</td><td data-l="To">Servo · red</td><td data-l="Wire">Jumper, via breadboard + rail</td><td data-l="Why">Servo power (tag 5 V-S)</td></tr>
+          <tr data-parts="l298n servo"><td data-l="From">L298N · GND terminal</td><td data-l="To">Servo · brown</td><td data-l="Wire">Jumper, via breadboard − rail</td><td data-l="Why">Servo ground</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GND pin</td><td data-l="To">L298N · GND terminal</td><td data-l="Wire">Jumper</td><td data-l="Why">Shared ground. Without it the motors do nothing</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 1</td><td data-l="To">L298N · ENA input pin</td><td data-l="Wire">Jumper</td><td data-l="Why">Left speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 21</td><td data-l="To">L298N · IN1</td><td data-l="Wire">Jumper</td><td data-l="Why">Left direction</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 47</td><td data-l="To">L298N · IN2</td><td data-l="Wire">Jumper</td><td data-l="Why">Left direction</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 41</td><td data-l="To">L298N · IN3</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 42</td><td data-l="To">L298N · IN4</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
-          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 14</td><td data-l="To">L298N · ENB input pin</td><td data-l="Wire">Jumper, via breadboard</td><td data-l="Why">Right speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
-          <tr data-parts="esp l298n"><td data-l="From">ENB wire (breadboard row)</td><td data-l="To">10 kΩ resistor → GND rail</td><td data-l="Wire">Resistor</td><td data-l="Why">Motor stays off while the ESP32 starts</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 14</td><td data-l="To">L298N · ENB input pin</td><td data-l="Wire">Jumper</td><td data-l="Why">Right speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
           <tr data-parts="esp servo"><td data-l="From">ESP32 · GPIO 2</td><td data-l="To">Servo · orange</td><td data-l="Wire">Jumper</td><td data-l="Why">Lift position, PWM 50 Hz</td></tr>
-          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT1 and OUT2</td><td data-l="To">Left motor · its 2 tabs</td><td data-l="Wire">Thick</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
-          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT3 and OUT4</td><td data-l="To">Right motor · its 2 tabs</td><td data-l="Wire">Thick</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
-          <tr data-parts="power buck1 buck2 l298n esp servo"><td data-l="From">Ground bus</td><td data-l="To">BMS P−, Buck 1 IN− and OUT−, Buck 2 IN− and OUT−, L298N GND, ESP32 GND, servo brown, capacitor stripe, breadboard GND rail</td><td data-l="Wire">Thick to the bus, jumper for signals</td><td data-l="Why">One shared ground. A missing ground is the most common fault</td></tr>
+          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT1 and OUT2</td><td data-l="To">Left motor · its 2 wires</td><td data-l="Wire">Motor leads</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
+          <tr data-parts="motors l298n"><td data-l="From">L298N · OUT3 and OUT4</td><td data-l="To">Right motor · its 2 wires</td><td data-l="Wire">Motor leads</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
         </tbody>
       </table>
       </div>
-      <div class="note"><p><b>Not wired into the robot:</b> the USB-C cable is only for uploads and the serial monitor, with the robot switch off. The cells are charged outside the robot in the lab charger, never through the BMS on the robot. The camera is already on the board's ribbon socket.</p></div>
+      <div class="note"><p><b>Only GND and 7 signal wires</b> join the ESP32 to the rest. Its 5V and 3V3 pins stay empty, and nothing from port 2 or OUT1–OUT4 touches it. One cable in the ESP32 at a time: the power bank's, or the Mac's for an upload.</p></div>
       <script>
       {
-        const PARTS = [["all", "Everything"], ["power", "Battery, BMS, fuse, switch"], ["buck1", "Buck 1"], ["buck2", "Buck 2"], ["l298n", "L298N"], ["esp", "ESP32"], ["servo", "Servo"], ["motors", "Motors"]];
+        const PARTS = [["all", "Everything"], ["power", "Power bank"], ["l298n", "L298N"], ["esp", "ESP32"], ["servo", "Servo"], ["motors", "Motors"]];
         const bar = document.getElementById("circChips");
         let cur = "all";
         bar.insertAdjacentHTML("beforeend", PARTS.map(([k, t]) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${k === cur}">${t}</button>`).join(""));
@@ -519,74 +452,58 @@ python3 live_camera.py</pre></div>
         });
       }
       </script>
+
     </section>
 
     <section class="step" id="power" data-title="Power">
-      <h2><span class="num">5</span>Build the power system</h2>
-      <p class="lead">One 7.4 V battery, two separate 5 V rails. The ESP32 gets its own converter so motor and servo current spikes cannot reset it.</p>
+      <h2><span class="num">5</span>Power it from the power bank</h2>
+      <p class="lead">One USB power bank, two cables. Port 1 powers the ESP32 alone, so motor and servo spikes cannot reset it. Port 2 feeds the motors, the L298N logic and the servo at 5 V. No battery pack, converters, fuse or switch: the power bank has its own protection, and pulling its plugs is the off switch.</p>
       <figure class="diagram"><div class="scroll">
-        <svg viewBox="0 0 880 420" role="img" aria-labelledby="pwrT">
-          <title id="pwrT">Power wiring: battery to BMS, fuse and switch, then a 7.4 V rail to the L298N and two buck converters. Buck 1 feeds the ESP32. Buck 2 feeds the servo and the L298N logic. All grounds join one bus.</title>
-          <rect class="box" x="20" y="150" width="110" height="96" rx="8"/><text x="75" y="178" text-anchor="middle" class="h">Battery</text><text x="75" y="198" text-anchor="middle" class="s">2 × 18650 in series</text><text x="75" y="216" text-anchor="middle" class="s">7.4 V (8.4 V full)</text>
-          <rect class="box" x="170" y="150" width="104" height="96" rx="8"/><text x="222" y="178" text-anchor="middle" class="h">2S BMS</text><text x="222" y="198" text-anchor="middle" class="s">4 A</text><text x="222" y="216" text-anchor="middle" class="s">B−  BM  B+</text>
-          <path class="gnd" d="M130 230 H170"/><path class="v74" d="M130 170 H170"/><path class="lead" d="M130 200 H170" stroke-width="2"/>
-          <text x="150" y="163" text-anchor="middle" class="s">B+</text><text x="150" y="196" text-anchor="middle" class="s">BM</text><text x="150" y="226" text-anchor="middle" class="s">B−</text>
-          <path class="v74" d="M222 150 V70 H250"/><text x="232" y="100" class="s">P+</text>
-          <rect class="box" x="250" y="52" width="82" height="36" rx="6"/><text x="291" y="75" text-anchor="middle" class="t">Fuse 3 A</text>
-          <path class="v74" d="M332 70 H360"/>
-          <rect class="box" x="360" y="52" width="92" height="36" rx="6"/><text x="406" y="75" text-anchor="middle" class="t">Switch</text>
-          <path class="v74" d="M452 70 H860"/><text x="770" y="60" text-anchor="middle" class="t" fill="var(--red)" style="fill:var(--red);font-weight:600">7.4 V switched rail</text>
-          <path class="v74" d="M530 70 V140"/><path class="v74" d="M660 70 V140"/><path class="v74" d="M790 70 V140"/>
-          <rect class="box" x="460" y="140" width="140" height="62" rx="6"/><text x="530" y="166" text-anchor="middle" class="h">L298N</text><text x="530" y="186" text-anchor="middle" class="s">“12V” terminal</text>
-          <rect class="box" x="610" y="140" width="100" height="62" rx="6"/><text x="660" y="166" text-anchor="middle" class="h">Buck 2</text><text x="660" y="186" text-anchor="middle" class="s">set 5.0 V</text>
-          <rect class="box" x="740" y="140" width="100" height="62" rx="6"/><text x="790" y="166" text-anchor="middle" class="h">Buck 1</text><text x="790" y="186" text-anchor="middle" class="s">set 5.0 V</text>
-          <path class="v5" d="M660 202 V280"/><path class="v5" d="M790 202 V280"/><path class="v5" d="M660 240 H560 V202"/>
-          <circle cx="660" cy="240" r="4" fill="var(--orange)"/>
-          <text x="568" y="232" class="s">5 V logic</text>
-          <rect class="box" x="600" y="280" width="120" height="58" rx="6"/><text x="660" y="304" text-anchor="middle" class="h">Servo</text><text x="660" y="324" text-anchor="middle" class="s">red wire + 470 µF</text>
-          <rect class="box" x="730" y="280" width="120" height="58" rx="6"/><text x="790" y="304" text-anchor="middle" class="h">ESP32-S3</text><text x="790" y="324" text-anchor="middle" class="s">5V pin</text>
-          <path class="gnd" d="M222 246 V390 H860"/><path class="gnd" d="M500 202 V390"/><path class="gnd" d="M690 338 V390"/><path class="gnd" d="M840 338 V390"/>
-          <text x="300" y="412" class="t" style="font-weight:600">GND bus: BMS P−, L298N GND, both bucks IN− and OUT−, ESP32 GND, servo brown</text>
-          <path class="v74" d="M30 300 H90"/><text x="100" y="305" class="s">7.4 V</text>
-          <path class="v5" d="M30 330 H90"/><text x="100" y="335" class="s">5.0 V</text>
-          <path class="gnd" d="M30 360 H90"/><text x="100" y="365" class="s">GND</text>
+        <svg viewBox="0 60 880 260" role="img" aria-labelledby="pwrT">
+          <title id="pwrT">Power wiring: the power bank's port 1 goes over a USB-C cable to the ESP32. Port 2 goes over a cut USB cable to the L298N 12V terminal, which is linked to its 5V terminal. The L298N 5V terminal feeds the servo red wire. All grounds meet at the L298N GND terminal.</title>
+          <rect class="box" x="20" y="80" width="190" height="130" rx="10"/><text x="115" y="130" text-anchor="middle" class="h">USB power bank</text><text x="115" y="150" text-anchor="middle" class="s">5 V, 2 ports</text><text x="115" y="168" text-anchor="middle" class="s">its own protection</text>
+          <path class="v5" d="M210 110 H660"/><text x="430" y="100" text-anchor="middle" class="s">port 1 · USB-C cable</text>
+          <rect class="box" x="660" y="80" width="170" height="60" rx="8"/><text x="745" y="106" text-anchor="middle" class="h">ESP32-S3</text><text x="745" y="126" text-anchor="middle" class="s">USB-C socket</text>
+          <path class="v5" d="M210 180 H340"/><text x="275" y="172" text-anchor="middle" class="s">port 2 · red</text>
+          <rect class="box" x="340" y="160" width="190" height="80" rx="8"/><text x="435" y="190" text-anchor="middle" class="h">L298N</text><text x="435" y="210" text-anchor="middle" class="s">12V + 5V terminals linked</text><text x="435" y="226" text-anchor="middle" class="s">5V-EN jumper off</text>
+          <path class="v5" d="M530 200 H660"/><text x="595" y="192" text-anchor="middle" class="s">5V terminal</text>
+          <rect class="box" x="660" y="170" width="170" height="60" rx="8"/><text x="745" y="196" text-anchor="middle" class="h">Servo</text><text x="745" y="216" text-anchor="middle" class="s">red wire</text>
+          <path class="gnd" d="M115 210 V280 H860 V110 H830"/><path class="gnd" d="M435 240 V280"/><path class="gnd" d="M745 230 V280"/>
+          <circle cx="435" cy="280" r="4" fill="var(--ink)"/><circle cx="745" cy="280" r="4" fill="var(--ink)"/>
+          <text x="140" y="304" class="t" style="font-weight:600">GND: cable black, L298N GND, ESP32 GND pin, servo brown</text>
         </svg></div>
-        <figcaption>Red = 7.4 V from the battery. Orange = 5.0 V from the converters. Black = ground. The L298N also connects to the motors (step 6).</figcaption>
+        <figcaption>Orange = 5 V from the power bank. Black = ground. The L298N also connects to the motors and the ESP32 signals (step 6).</figcaption>
       </figure>
       <ol class="do">
-        <li><b>Battery pack.</b> Put both cells in the 2-cell holder in series. Wire the BMS: <code>B−</code> to the pack minus, <code>BM</code> to the middle point between the cells, <code>B+</code> to the pack plus. Check: B− to B+ reads about 7.4 V (up to 8.4 V full).</li>
-        <li><b>Fuse and switch.</b> From BMS <code>P+</code>, go through the 3 A fuse, then the switch. Mount the switch where a hand reaches it easily (top edge, rear). <code>P−</code> becomes the ground bus.</li>
-        <li><b>Set the converters first.</b> Connect only Buck 1 to the battery. Turn the brass screw until its output reads <b>5.0 V</b>. Repeat for Buck 2. Only then connect loads.</li>
-        <li><b>Buck 1 → ESP32.</b> Output + to the board's <code>5V</code> pin, output − to <code>GND</code>. Nothing else on this rail.</li>
-        <li><b>Buck 2 → servo and L298N logic.</b> Output + to the servo red wire and to the L298N <code>5V</code> terminal. <b>Pull off the L298N “5V-EN” jumper</b> first, so its own regulator is not used. Put a 470–1000 µF capacitor across this rail (stripe = minus).</li>
-        <li><b>Motor rail.</b> 7.4 V rail to the L298N <code>12V</code> terminal (the label says 12 V, 7.4 V is fine). The L298N loses about 1.8–3.2 V, so the motors see about 4.2–5.6 V.</li>
-        <li><b>One ground.</b> Join every GND listed in the drawing. A missing ground is the most common reason for “nothing works”.</li>
+        <li><b>Power bank.</b> 5 V, two USB outputs, at least 2 A per port and 5,000 mAh. Charged, fixed at the back, ports facing forward.</li>
+        <li><b>Make the port 2 cable.</b> Cut a spare USB cable about 20 cm from the USB-A plug. Strip the outer jacket. Keep red (+5 V) and black (GND); cut white and green short and tape them. Plug it in and measure: red to black reads about 5.0–5.2 V. Colours differ between cables, so trust the meter. Unplug again.</li>
+        <li><b>L298N power.</b> Red into the <code>12V</code> terminal (5 V is enough; 12 V is only the maximum), black into <code>GND</code>.</li>
+        <li><b>L298N logic.</b> Pull off the <b>5V-EN jumper</b>. Put a short wire from the <code>12V</code> terminal to the <code>5V</code> terminal. The L298N's own regulator needs about 7 V and would give its logic too little.</li>
+        <li><b>Servo.</b> From the L298N <code>5V</code> terminal to the servo red wire, from <code>GND</code> to the servo brown wire. The breadboard rails are fine for these two.</li>
+        <li><b>ESP32.</b> USB-C cable from port 1 to the socket you upload with. Nothing else powers the ESP32: its <code>5V</code> and <code>3V3</code> pins stay empty.</li>
+        <li><b>One ground.</b> A jumper from the ESP32 <code>GND</code> pin to the L298N <code>GND</code> terminal. A missing ground is the most common reason for “nothing works”.</li>
+        <li><b>Motor power.</b> The L298N loses about 1.8–3.2 V, so on 5 V the motors see about 2–3 V: slower, but enough. <code>MAX_DUTY</code> in <code>DriveOverWiFi.ino</code> is set to 240 for this (<code>NUDGE_DUTY</code> 200). Check the top speed stays at 0.25 m/s or less.</li>
       </ol>
-      <div class="warn"><p><b>USB and battery at the same time.</b> When you upload over USB, keep the robot switch <b>off</b> and the wheels in the air. Stop using the battery at about <b>6.6 V</b> (3.3 V per cell) and recharge.</p></div>
-      <div class="checks"><h4>Done when (power on, ESP32 and servo still unplugged)</h4>
-        <label><input type="checkbox" data-k="s4a"><span>Switch on: rail reads 7.4–8.4 V. Switch off: rail reads 0 V.</span></label>
-        <label><input type="checkbox" data-k="s4b"><span>Buck 1 and Buck 2 each read 5.0 V (±0.1 V).</span></label>
-        <label><input type="checkbox" data-k="s4c"><span>All grounds show 0 Ω to the BMS P− (switch off, meter on Ω).</span></label>
-        <label><input type="checkbox" data-k="s4d"><span>No part gets warm after 5 minutes.</span></label>
+      <div class="warn"><p><b>Plug in order.</b> On: port 1 (ESP32) first, wait 2 s, then port 2 (motors). Off: port 2 first. The ESP32 must be running before the motors get power, or a wheel can jump at start-up. Pulling port 2 is the emergency off for motors and servo.<br><b>What could burn the ESP32.</b> Its pins take at most 3.6 V. Never put the 5 V from port 2 on a GPIO or the 3V3 pin. For an upload from the Mac, take the power bank cable out of the ESP32 first and keep the wheels in the air.</p></div>
+      <div class="checks"><h4>Done when (ESP32 signals and servo still unplugged)</h4>
+        <label><input type="checkbox" data-k="s4a"><span>Port 2 cable: red to black reads 5.0–5.2 V.</span></label>
+        <label><input type="checkbox" data-k="s4b"><span>With port 2 in, the L298N power light is on and its 5V terminal reads about 5 V.</span></label>
+        <label><input type="checkbox" data-k="s4c"><span>ESP32 GND, servo brown and the cable black all show 0 Ω to the L298N GND (everything unplugged, meter on Ω).</span></label>
+        <label><input type="checkbox" data-k="s4d"><span>No part and no cable gets warm after 5 minutes.</span></label>
       </div>
     </section>
 
     <section class="step" id="driver" data-title="Motor driver">
       <h2><span class="num">6</span>Wire the motor driver and servo signals</h2>
-      <p class="lead">Seven signal wires from the ESP32: six to the L298N, one to the servo. The two 10 kΩ resistors keep the motors off while the ESP32 starts.</p>
+      <p class="lead">Seven signal wires from the ESP32: six to the L298N, one to the servo. The ESP32 starts before port 2 is plugged in (step 5), so the motors stay off at start-up.</p>
       <figure class="diagram"><div class="scroll">
         <svg viewBox="0 0 880 450" role="img" aria-labelledby="sigT">
-          <title id="sigT">Signal wiring in L298N header order: ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to ENA, IN1, IN2, IN3, IN4 and ENB. ENA and ENB each have a 10 kilo-ohm resistor to ground. GPIO 2 goes to the servo signal. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
+          <title id="sigT">Signal wiring in L298N header order: ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to ENA, IN1, IN2, IN3, IN4 and ENB. GPIO 2 goes to the servo signal. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
           <rect class="box" x="20" y="40" width="170" height="390" rx="8"/><text x="105" y="70" text-anchor="middle" class="h">ESP32-S3</text>
           <g class="t" text-anchor="end">
             <text x="180" y="104">GPIO 1</text><text x="180" y="144">GPIO 21</text><text x="180" y="184">GPIO 47</text><text x="180" y="224">GPIO 41</text><text x="180" y="264">GPIO 42</text><text x="180" y="304">GPIO 14</text><text x="180" y="384">GPIO 2</text><text x="180" y="419">GND</text>
           </g>
           <g class="sig"><path d="M190 100 H470"/><path d="M190 140 H470"/><path d="M190 180 H470"/><path d="M190 220 H470"/><path d="M190 260 H470"/><path d="M190 300 H470"/><path d="M190 380 H690"/></g>
-          <!-- pull-downs: ENA resistor goes up, ENB resistor goes down, so neither crosses another wire -->
-          <g class="gnd" stroke-width="2"><path d="M300 100 V92 l-6 -4 l12 -6 l-12 -6 l12 -6 l-12 -6 l6 -4 V54"/><path d="M380 300 V308 l-6 4 l12 6 l-12 6 l12 6 l-12 6 l6 4 V346"/></g>
-          <path class="gnd" d="M292 54 H308"/><path class="gnd" d="M372 346 H388"/>
-          <circle cx="300" cy="100" r="4" fill="var(--blue)"/><circle cx="380" cy="300" r="4" fill="var(--blue)"/>
-          <text x="314" y="76" class="s halo">10 kΩ to GND</text><text x="394" y="332" class="s halo">10 kΩ to GND</text>
           <path class="gnd" d="M190 416 H790"/>
           <rect class="box" x="470" y="40" width="190" height="290" rx="8"/><text x="565" y="70" text-anchor="middle" class="h">L298N</text>
           <g class="t"><text x="482" y="104">ENA (jumper off)</text><text x="482" y="144">IN1</text><text x="482" y="184">IN2</text><text x="482" y="224">IN3</text><text x="482" y="264">IN4</text><text x="482" y="304">ENB (jumper off)</text></g>
@@ -595,7 +512,7 @@ python3 live_camera.py</pre></div>
           <path class="gnd" d="M660 120 H746"/><path class="gnd" d="M660 142 H746" style="stroke:var(--red)"/><path class="gnd" d="M660 240 H746"/><path class="gnd" d="M660 262 H746" style="stroke:var(--red)"/>
           <circle cx="780" cy="131" r="34" class="box"/><text x="780" y="128" text-anchor="middle" class="h">M</text><text x="780" y="146" text-anchor="middle" class="s">left</text>
           <circle cx="780" cy="251" r="34" class="box"/><text x="780" y="248" text-anchor="middle" class="h">M</text><text x="780" y="266" text-anchor="middle" class="s">right</text>
-          <rect class="box" x="690" y="345" width="180" height="62" rx="8"/><text x="780" y="368" text-anchor="middle" class="h">MG90S servo</text><text x="780" y="386" text-anchor="middle" class="s">orange signal · brown GND</text><text x="780" y="401" text-anchor="middle" class="s">red 5 V from Buck 2</text>
+          <rect class="box" x="690" y="345" width="180" height="62" rx="8"/><text x="780" y="368" text-anchor="middle" class="h">MG90S servo</text><text x="780" y="386" text-anchor="middle" class="s">orange signal · brown GND</text><text x="780" y="401" text-anchor="middle" class="s">red 5 V from L298N 5V</text>
           <path class="gnd" d="M790 407 V416"/>
         </svg></div>
         <figcaption>Blue = 3.3 V signals from the ESP32. If a wheel turns backwards, swap that motor's two wires at the OUT terminals.</figcaption>
@@ -604,10 +521,10 @@ python3 live_camera.py</pre></div>
       <table>
         <thead><tr><th>ESP32 pin</th><th>Goes to</th><th>Job</th></tr></thead>
         <tbody>
-          <tr><td class="n">GPIO 1</td><td>L298N ENA + 10 kΩ to GND</td><td>Left motor speed (PWM 1 kHz)</td></tr>
+          <tr><td class="n">GPIO 1</td><td>L298N ENA</td><td>Left motor speed (PWM 1 kHz)</td></tr>
           <tr><td class="n">GPIO 21 / 47</td><td>IN1 / IN2</td><td>Left motor direction</td></tr>
           <tr><td class="n">GPIO 41 / 42</td><td>IN3 / IN4</td><td>Right motor direction</td></tr>
-          <tr><td class="n">GPIO 14</td><td>L298N ENB + 10 kΩ to GND</td><td>Right motor speed (PWM 1 kHz)</td></tr>
+          <tr><td class="n">GPIO 14</td><td>L298N ENB</td><td>Right motor speed (PWM 1 kHz)</td></tr>
           <tr><td class="n">GPIO 2</td><td>Servo orange wire</td><td>Lift position (PWM 50 Hz)</td></tr>
           <tr><td class="n">GND</td><td>L298N GND, servo brown</td><td>Shared ground</td></tr>
         </tbody>
@@ -616,14 +533,13 @@ python3 live_camera.py</pre></div>
       <ol class="do">
         <li><b>Check the pins first.</b> Carriers differ. Upload <code>firmware/RobotBringUp</code> with the L298N unplugged, type <code>p</code>, and measure each pin: about 3.3 V when its turn comes. If one is missing on your header, use another free pin (1, 2, 14, 21, 41, 42, 47) and change it in both sketches.</li>
         <li><b>Pull the ENA and ENB jumpers off the L298N.</b> Each header has two pins: one is 5 V, the other is the ENA/ENB input. With power on, the 5 V pin reads 5 V. Connect the ESP32 wire <b>only to the input pin</b>. Touching the 5 V pin would damage the ESP32.</li>
-        <li>On the breadboard, put one 10 kΩ resistor from the ENA wire to GND and one from the ENB wire to GND.</li>
         <li>Connect IN1–IN4, the servo signal and GND with jumper wires. Keep them short and tie them down.</li>
-        <li>Left motor to OUT1/OUT2, right motor to OUT3/OUT4, with thick wire.</li>
+        <li>Left motor to OUT1/OUT2, right motor to OUT3/OUT4, with the motor leads.</li>
         <li>Never use pins 0, 3, 4–13, 15–20, 26–40, 43–46 or 48. The camera, memory, USB and start-up use them (see the ESP32 guide, section 5).</li>
       </ol>
       <div class="checks"><h4>Done when</h4>
         <label><input type="checkbox" data-k="s5a"><span>Pin check passed for all 7 pins.</span></label>
-        <label><input type="checkbox" data-k="s5b"><span>ENA and ENB jumpers removed, pull-downs fitted.</span></label>
+        <label><input type="checkbox" data-k="s5b"><span>ENA and ENB jumpers removed, wires only on the input pins.</span></label>
         <label><input type="checkbox" data-k="s5c"><span>A second person checked every wire against the table.</span></label>
       </div>
     </section>
@@ -637,7 +553,7 @@ python3 live_camera.py</pre></div>
           <line x1="20" y1="270" x2="800" y2="270" stroke="var(--ink)" stroke-width="2"/>
           <g stroke="var(--soft)" stroke-width="1"><path d="M30 270 l-10 12"/><path d="M90 270 l-10 12"/><path d="M150 270 l-10 12"/><path d="M210 270 l-10 12"/><path d="M270 270 l-10 12"/><path d="M330 270 l-10 12"/><path d="M390 270 l-10 12"/><path d="M450 270 l-10 12"/><path d="M510 270 l-10 12"/><path d="M570 270 l-10 12"/><path d="M630 270 l-10 12"/><path d="M690 270 l-10 12"/><path d="M750 270 l-10 12"/></g>
           <rect x="60" y="190" width="360" height="12" rx="3" fill="var(--zone)" stroke="var(--ink)"/>
-          <rect x="120" y="150" width="110" height="40" rx="6" fill="#2e7d5b"/><text x="175" y="175" text-anchor="middle" style="font-size:12.5px;fill:#fff">battery (rear)</text>
+          <rect x="120" y="150" width="110" height="40" rx="6" fill="#2e7d5b"/><text x="175" y="175" text-anchor="middle" style="font-size:12.5px;fill:#fff">power bank (rear)</text>
           <rect x="330" y="80" width="56" height="110" rx="4" fill="#1b1b1b"/><circle cx="358" cy="190" r="0"/>
           <path d="M358 202 L358 236" stroke="#4b6cff" stroke-width="2" stroke-dasharray="4 4"/>
           <text x="300" y="72" class="s">camera looks down</text>
@@ -671,7 +587,7 @@ python3 live_camera.py</pre></div>
         <li>Fit two side guides (plastic strips) so the pod cannot swing or slide sideways. Keep the guides between the pod and the electronics (H9).</li>
         <li>Pod: a small light box with coins inside, total <b>150 g</b> on the kitchen scale. Glue a loop (bent wire or a strip) to its back face, about 12 mm above the floor, so the lever tip slides under it.</li>
         <li>Find the angles with RobotBringUp: type <code>u</code> and <code>d</code>. Set <code>LIFT_DOWN_DEG</code> so the tip just clears the floor and <code>LIFT_UP_DEG</code> 20–25° away.</li>
-        <li>Put the battery at the back to keep the robot from tipping forward.</li>
+        <li>Keep the power bank at the back: its weight keeps the robot from tipping forward.</li>
       </ol>
       <div class="note"><p><b>If the servo struggles</b> (buzzing, stalling): the torque margin is tight (2.9 times stall torque, about zero under the one-third rule). Shorten the lever to 30 mm and turn 25°: 30 × sin 25° = 12.7 mm, still over 10 mm, and the torque need drops to about 0.47 kg·cm.</p></div>
       <div class="checks"><h4>Done when</h4>
@@ -683,7 +599,7 @@ python3 live_camera.py</pre></div>
 
     <section class="step" id="bringup" data-title="First power-on">
       <h2><span class="num">8</span>First power-on: motors and lift</h2>
-      <p class="lead">Wheels in the air on a box. Use the RobotBringUp sketch from the serial monitor.</p>
+      <p class="lead">Wheels in the air on a box. Use the RobotBringUp sketch from the serial monitor. Here the ESP32 runs on the Mac's USB cable and the motors on power bank port 2; plug port 2 in after the sketch has started.</p>
       <div class="code"><button type="button">Copy</button><pre>cd "$HOME/Github Projects/Interdisciplinary Design Project "
 cli="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
 config="$HOME/.arduinoIDE/arduino-cli.yaml"
@@ -697,14 +613,14 @@ port='/dev/cu.usbmodem5D300083031'
         <tbody>
           <tr><td class="n"><code>f</code></td><td>Both wheels forward for 1 s</td><td>Both turn the same way. If not, swap that motor's wires.</td></tr>
           <tr><td class="n"><code>l</code> / <code>r</code></td><td>Spin left / right</td><td>Wheels turn opposite ways.</td></tr>
-          <tr><td class="n"><code>+</code> / <code>-</code></td><td>More / less power</td><td>Find the lowest power where both wheels still start.</td></tr>
+          <tr><td class="n"><code>+</code> / <code>-</code></td><td>More / less power</td><td>Find the lowest power where both wheels still start. On 5 V this is high.</td></tr>
           <tr><td class="n"><code>u</code> / <code>d</code></td><td>Lift up / down slowly</td><td>The ESP32 must not reset when the servo moves.</td></tr>
           <tr><td class="n"><code>s</code></td><td>Stop</td><td>Wheels stop at once.</td></tr>
         </tbody>
       </table>
       </div>
       <div class="checks"><h4>Done when</h4>
-        <label><input type="checkbox" data-k="s7a"><span>Motors are off at power-up, before any command.</span></label>
+        <label><input type="checkbox" data-k="s7a"><span>Motors stay still when port 2 is plugged in, before any command.</span></label>
         <label><input type="checkbox" data-k="s7b"><span>Forward, back, left, right and stop all work.</span></label>
         <label><input type="checkbox" data-k="s7c"><span>Lift up and down 10 times with no ESP32 reset.</span></label>
         <label><input type="checkbox" data-k="s7d"><span>L298N heat sink is only warm after 5 minutes of tests.</span></label>
@@ -782,6 +698,7 @@ for i in range(25):
         <label><input type="checkbox" data-k="s9a"><span>All 3 stop tests pass.</span></label>
         <label><input type="checkbox" data-k="s9b"><span>All commands work from the phone and from the Mac, 5 of 5 each (R8).</span></label>
         <label><input type="checkbox" data-k="s9c"><span>Top speed measured at 0.25 m/s or less.</span></label>
+        <label><input type="checkbox" data-k="s9e"><span>Robot drives at least 20 cm on the floor from the phone, on the power bank alone.</span></label>
         <label><input type="checkbox" data-k="s9d"><span>Robot drives across 3 cells, lifts the pod, carries it and puts it down.</span></label>
       </div>
     </section>
@@ -876,6 +793,7 @@ python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 
       </div>
       <h3>What to do next</h3>
       <ol class="do">
+        <li><b>This week: drive 20 cm.</b> Wire steps <a href="#power">5</a> and <a href="#driver">6</a> on the power bank, upload <code>DriveOverWiFi</code> (<code>MAX_DUTY</code> is already 240 for 5 V), then drive from the phone on the robot's own Wi-Fi (step 10).</li>
         <li><b>Simulation.</b> Done. <code>python3 tests/test_planner.py</code> gives 0 collisions and 20 of 20 finished with locks on (22 collisions with locks off).</li>
         <li><b>Server and page.</b> Done. Start <code>python3 server/main.py</code> and open the page on the phone and the Mac. Check the map moves and STOP pauses it.</li>
         <li><b>Real robot link.</b> Upload the new <code>DriveOverWiFi</code>, start the server with <code>--robot</code>, then try <code>--link ws</code>. Tested so far only with <code>tools/fake_robot.py</code>.</li>
@@ -906,16 +824,18 @@ python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 
       <table class="stack">
         <thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead>
         <tbody>
-          <tr><td data-l="Problem">ESP32 resets when the motors or servo start</td><td data-l="Fix">ESP32 shares a rail with the motors or servo. Give it Buck 1 alone. Add the 470–1000 µF capacitor on Buck 2. Check the grounds.</td></tr>
-          <tr><td data-l="Problem">Motors run at boot or never stop</td><td data-l="Fix">ENA/ENB jumpers still on, or the 10 kΩ pull-downs are missing.</td></tr>
+          <tr><td data-l="Problem">ESP32 resets when the motors or servo start</td><td data-l="Fix">The ESP32 must be on its own port (port 1), never on the L298N 5 V. Check the ground wire. If it still resets, use a power bank with at least 2 A per port.</td></tr>
+          <tr><td data-l="Problem">Motors run at boot or never stop</td><td data-l="Fix">ENA/ENB jumpers still on, or port 2 was plugged in before the ESP32 had started. Port 1 first, wait 2 s, then port 2.</td></tr>
           <tr><td data-l="Problem">One wheel does nothing</td><td data-l="Fix">Check its OUT wires, its ENA/ENB wire and its two IN wires. Run the pin check.</td></tr>
           <tr><td data-l="Problem">Robot pulls to one side</td><td data-l="Fix">Set <code>TRIM_LEFT</code> / <code>TRIM_RIGHT</code>. Check that both wheels are tight on their shafts.</td></tr>
           <tr><td data-l="Problem">Motors do not start at low speed</td><td data-l="Fix">Raise <code>NUDGE_DUTY</code> until both wheels start every time.</td></tr>
-          <tr><td data-l="Problem">Servo buzzes or cannot lift</td><td data-l="Fix">Shorten the lever to 30 mm and turn 25°. Check Buck 2 still reads 5.0 V under load.</td></tr>
+          <tr><td data-l="Problem">Servo buzzes or cannot lift</td><td data-l="Fix">Shorten the lever to 30 mm and turn 25°. Check the L298N 5V terminal still reads about 5 V under load.</td></tr>
           <tr><td data-l="Problem">Robot does not join Wi-Fi</td><td data-l="Fix">Use the robot's own network (leave <code>WIFI_NAME</code> as it is). On a hotspot: 2.4 GHz, check name and password. University login networks do not work.</td></tr>
           <tr><td data-l="Problem">Upload fails or “XMC flash startup fail”</td><td data-l="Fix">Copy <code>bootloader.bin</code> into the sketch folder. See the ESP32 guide.</td></tr>
           <tr><td data-l="Problem">Markers are not read</td><td data-l="Fix">Glare or blur. Use matte paper, move lamps, slow down. Backup: press “Arrived”.</td></tr>
-          <tr><td data-l="Problem">Battery runs out early</td><td data-l="Fix">Charge both cells fully. Stop at 6.6 V. Measure the current with the multimeter.</td></tr>
+          <tr><td data-l="Problem">Robot too slow, or stalls with the pod</td><td data-l="Fix">On 5 V the motors get only about 2–3 V through the L298N. Raise <code>MAX_DUTY</code> towards 255. Check the wheels turn freely by hand.</td></tr>
+          <tr><td data-l="Problem">Power bank switches itself off</td><td data-l="Fix">Some power banks turn off when little current is drawn. Keep the ESP32 on the same bank (it draws enough with Wi-Fi on), or use a bank without auto-off.</td></tr>
+          <tr><td data-l="Problem">Power bank runs out early</td><td data-l="Fix">Charge it fully before tests. Use one with at least 5,000 mAh.</td></tr>
         </tbody>
       </table>
       </div>
@@ -943,7 +863,7 @@ python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 
     ["R9", "Add up all verified prices.", "≤3,000 TL"],
     ["R10", "Same 20 simulation runs as R1.", "20 of 20 finish, no deadlock"],
     ["R11", "Automatic line following (extra goal).", "3 cells with no help"],
-    ["R12", "Safety checklist before powered floor tests.", "All items ticked"]
+    ["R12", "Safety checklist before floor tests (cables secured, both plugs reachable, label).", "All items ticked"]
   ];
   document.getElementById("testrows").innerHTML = tests.map(([r, t, p]) =>
     `<tr><td data-l="Req." class="n"><b>${r}</b></td><td data-l="Test">${t}</td><td data-l="Pass">${p}</td><td data-l="Done"><input type="checkbox" data-k="t-${r}" aria-label="${r} passed" style="width:20px;height:20px;accent-color:var(--green)"></td></tr>`).join("");

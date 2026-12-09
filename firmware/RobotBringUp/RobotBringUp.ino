@@ -12,16 +12,16 @@
 #include <Arduino.h>
 
 // ---- Robot pins (see the build guide, step "Wire the motor driver") ----
-const int PIN_ENA = 1;    // left motor speed (PWM), 10 kOhm pull-down to GND
+const int PIN_ENA = 1;    // left motor speed (PWM), ENA jumper off, wire on the input pin
 const int PIN_IN1 = 21;   // left motor direction
 const int PIN_IN2 = 47;   // left motor direction
-const int PIN_ENB = 14;   // right motor speed (PWM), 10 kOhm pull-down to GND
+const int PIN_ENB = 14;   // right motor speed (PWM), ENB jumper off, wire on the input pin
 const int PIN_IN3 = 41;   // right motor direction
 const int PIN_IN4 = 42;   // right motor direction
 const int PIN_SERVO = 2;  // MG90S signal (orange wire)
 
 // ---- Settings you tune on the bench ----
-int driveDuty = 120;              // 0-255. Start low; raise until both wheels turn.
+int driveDuty = 200;              // 0-255. On the 5 V power bank the motors need a high duty. Raise with + until both wheels turn.
 const int LIFT_DOWN_DEG = 90;     // servo angle with the lever down
 const int LIFT_UP_DEG = 65;       // 25 degrees of travel. Flip the sign if the lever moves the wrong way.
 const uint32_t DRIVE_MS = 1000;   // each test move lasts 1 s

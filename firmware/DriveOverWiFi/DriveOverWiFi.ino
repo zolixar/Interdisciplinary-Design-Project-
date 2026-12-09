@@ -20,7 +20,7 @@
 //   - releasing the button or pressing STOP stops the wheels at once
 //   - no command for 0.5 s -> wheels stop (lost Wi-Fi, closed page, crashed host)
 //   - the loop watchdog restarts the board if the code freezes
-//   - motors are off at boot (10 kOhm pull-downs on ENA/ENB)
+//   - motors are off at boot: plug power bank port 1 (ESP32) in first, wait 2 s, then port 2 (motors)
 //
 // HTTP interface (the robot's own page and the Mac server with --link http):
 //   GET /cmd?c=F&id=12   c = F B L R (hold) | NF NB NL NR (nudge) | U D (lift) | S (stop)
@@ -56,8 +56,9 @@ const int PIN_ENB = 14, PIN_IN3 = 41, PIN_IN4 = 42;  // right motor
 const int PIN_SERVO = 2;
 
 // ---- Settings to calibrate (build guide, step "First drive") ----
-const int MAX_DUTY = 150;          // gives at most 0.25 m/s on the floor. Measure and lower if faster.
-const int NUDGE_DUTY = 110;        // about 0.10 m/s
+// Power bank: 5 V into the L298N leaves the motors only about 2-3 V, so the duty is high.
+const int MAX_DUTY = 240;          // top speed must stay at or below 0.25 m/s (1.5 m in 6 s or more). Lower if faster.
+const int NUDGE_DUTY = 200;        // lowest duty where both wheels start every time; aim for about 0.10 m/s
 const int TRIM_LEFT = 0;           // add or remove duty if the robot pulls to one side
 const int TRIM_RIGHT = 0;
 const uint32_t NUDGE_LINE_MS = 100;   // 0.10 m/s x 0.1 s = 1 cm
