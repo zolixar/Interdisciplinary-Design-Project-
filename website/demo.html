@@ -244,7 +244,7 @@ footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
     <div class="tiles">
       <div class="tile"><b>0</b><span>collisions in 20 runs with cell locks</span></div>
       <div class="tile"><b>0.29 s</b><span>STOP to wheels still, on paper</span></div>
-      <div class="tile"><b>13.7 mm</b><span>lift height for a 150 g pod</span></div>
+      <div class="tile"><b>11.7 mm</b><span>calculated pod clearance with a 2 mm loop gap</span></div>
       <div class="tile"><b>2,563 TL</b><span>priced parts subtotal</span></div>
     </div>
   </div>
@@ -449,7 +449,7 @@ footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
     <div class="eyebrow">Requirement R9</div>
     <h2>Prototype budget</h2>
     <p class="lead">The USB power bank supplies only the ESP32 camera board. Four alkaline AAs in the chassis kit’s holder power the motors through the L298N. AA positive passes through a 3 A inline fuse and the existing onboard kill switch before branching to the L298N motor input and the 5 V regulator for the lift and driver logic.</p>
-    <p>Parts on hand are valued at 2,065.01 TL, including the chassis kit. The onboard kill switch is already available. Allow 163 TL for one set of AAs, 224.95 TL for a regulator, 60 TL for the lift and pod and 50 TL for markers and tape. The subtotal excludes shipping and any purchase cost for the 3 A fuse and inline holder pending a lab-stock check. <a href="index.html#parts">Parts and price sources</a>.</p>
+    <p>Parts on hand are valued at 2,065.01 TL, including the chassis kit. The onboard kill switch is already available. Allow 163 TL for one set of AAs, 224.95 TL for a regulator, 60 TL for the lift and pod and 50 TL for markers and tape. Shipping, the fuse and holder, and any 10 kΩ pull-downs missing from the driver still need a cost or stock check. <a href="index.html#parts">Parts and price sources</a>.</p>
     <div class="budget" id="budget" role="img" aria-label="Budget bar"></div>
     <div class="scale"><span>0 TL</span><span>1,500 TL</span><span style="color:var(--red)">3,000 TL limit</span></div>
     <div class="row" style="margin-top:14px;justify-content:space-between">
@@ -771,6 +771,7 @@ const robot = (() => {
   const centre = id => [(id % 5) * CELL + 15, ((id / 5) | 0) * CELL + 15];
   const cellAt = (x, y) => (x < 0 || y < 0 || x >= SIZE || y >= SIZE) ? null : ((y / CELL) | 0) * 5 + ((x / CELL) | 0);
   const liftMM = () => LEVER * Math.sin((LIFT_DOWN - bot.servo) * Math.PI / 180);
+  const LOOP_GAP_MM = 2;
 
   function newGoal() {
     const here = cellAt(pod.x, pod.y);
@@ -798,10 +799,14 @@ const robot = (() => {
     return bot.mode;
   }
   // ---- network model: 25–40 ms each way
+  let lastStopId = 0;
   function send(c) {
     const id = ++seq, t0 = performance.now();
     if (!wifi) { addLog(rlog, `#${id} ${c} → no answer (Wi-Fi off)`, "bad", 30); return; }
     setTimeout(() => {
+      // A delayed drive packet must not restart the wheels after a newer stop.
+      if (id < lastStopId && ["F", "B", "L", "R", "NF", "NB", "NL", "NR"].includes(c)) return;
+      if (c === "S") lastStopId = Math.max(lastStopId, id);
       const state = apply(c, performance.now());
       setTimeout(() => {
         const rtt = performance.now() - t0;
@@ -814,10 +819,11 @@ const robot = (() => {
   }
 
   // ---- hold to drive
-  let held = null, rep = null;
-  function hold(c, btn) {
-    if (held === c) return;
+  let held = null, heldKey = null, rep = null;
+  function hold(c, btn, key = null) {
+    if (held === c && heldKey === key) return;
     release(true);
+    heldKey = key;
     held = c; if (btn) btn.classList.add("held");
     send(c); rep = setInterval(() => send(c), REPEAT);
   }
@@ -825,13 +831,12 @@ const robot = (() => {
     if (!held) return;
     clearInterval(rep); rep = null;
     document.querySelectorAll(".pad .held").forEach(b => b.classList.remove("held"));
-    held = null; if (!silent) send("S");
+    held = null; heldKey = null; if (!silent) send("S");
   }
   document.querySelectorAll("[data-hold]").forEach(b => {
     b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); hold(b.dataset.hold, b); });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => b.addEventListener(ev, () => release()));
-    b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); hold(b.dataset.hold, b); } });
-    b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") release(); });
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) hold(b.dataset.hold, b, e.key); } });
     b.addEventListener("contextmenu", e => e.preventDefault());
   });
   document.querySelectorAll("#robot [data-tap]").forEach(b => b.addEventListener("click", () => { if (b.dataset.tap === "S") release(true); send(b.dataset.tap); }));
@@ -846,13 +851,16 @@ const robot = (() => {
   const area = $("robot");
   area.addEventListener("keydown", e => {
     if (e.target.matches("input")) return;
-    if (KEYMAP[e.key]) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) send(NUDGEMAP[e.key]); else hold(KEYMAP[e.key], null); }
+    if (KEYMAP[e.key]) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) send(NUDGEMAP[e.key]); else hold(KEYMAP[e.key], null, e.key); }
     else if (e.key === " " && e.target === floor) { e.preventDefault(); release(true); send("S"); }
     else if (e.key === "u" || e.key === "U") send("U");
     else if (e.key === "j" || e.key === "J") send("D");
     else if (e.key === "a" || e.key === "A") $("arrived").click();
   });
-  area.addEventListener("keyup", e => { if (KEYMAP[e.key] && held === KEYMAP[e.key]) release(); });
+  document.addEventListener("keyup", e => { if (e.key === heldKey) release(); });
+  area.addEventListener("focusout", () => { if (heldKey) release(); });
+  window.addEventListener("blur", () => release());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) release(); });
   floor.addEventListener("pointerdown", () => floor.focus());
 
   // ---- physics + camera
@@ -867,7 +875,7 @@ const robot = (() => {
     bot.y = Math.min(SIZE - 6, Math.max(6, bot.y + bot.v * Math.sin(bot.th) * dt));
     bot.acc += dt * 1000;
     while (bot.acc >= 15) { bot.acc -= 15; if (bot.servo !== bot.target) bot.servo += Math.sign(bot.target - bot.servo); }
-    const lift = liftMM();
+    const lift = Math.max(0, liftMM() - LOOP_GAP_MM);
     const tipX = bot.x + (9 + 5) * Math.cos(bot.th), tipY = bot.y + (9 + 5) * Math.sin(bot.th);
     if (!pod.carried && prevLift === 0 && lift > 0 && Math.hypot(tipX - pod.x, tipY - pod.y) < 5) {
       pod.carried = true; addLog(rlog, "Lever under the pod loop → pod lifted", "good", 30);
@@ -999,7 +1007,7 @@ const robot = (() => {
       $("rR2").innerHTML = ok ? `<span class="chipok y">yes, within ±2.5 cm and ±5°</span>` : `<span class="chipok n">not yet: nudge to centre</span>`;
     } else { $("rOff").textContent = "–"; $("rR2").innerHTML = `<span class="chipok n">no marker</span>`; }
     const lift = liftMM();
-    $("rLift").textContent = `${lift === 0 ? "down" : bot.servo === LIFT_UP ? "up" : "moving"}, ${lift.toFixed(1)} mm${pod.carried ? " · carrying the pod" : ""}`;
+    $("rLift").textContent = `${lift === 0 ? "down" : bot.servo === LIFT_UP ? "up" : "moving"}, tip travel ${lift.toFixed(1)} mm${pod.carried ? ` · pod clearance ${(lift - LOOP_GAP_MM).toFixed(1)} mm` : ""}`;
     $("rSpeed").textContent = (Math.abs(bot.v) / 100).toFixed(2) + " m/s";
   }
 
@@ -1102,7 +1110,7 @@ $("stopAll").onclick = () => { sim.stop(); robot.stop(); };
     ["R6", "Must", "The ESP32 stays on while the robot drives and lifts.", "≥ 30 min on USB bank and 4 AAs, 0 resets", "Drive-and-lift run on the assembled robot pending", "todo", null],
     ["R7", "Must", "Wheels stop after STOP, button release or Wi-Fi loss.", "≤ 1.0 s in 10 of 10 trials each", "Passes on paper (≤ 0.7 s)", "mid", "#safety"],
     ["R8", "Must", "Works from a phone and from a Mac.", "All commands 5 of 5 on each", "Robot page and dashboard built for both; 5 of 5 test to run", "mid", "#robot"],
-    ["R9", "Should", "Total prototype cost stays low.", "≤ 3,000 TL", "2,562.96 TL priced so far. Fuse and holder stock check pending", "mid", "#cost"],
+    ["R9", "Should", "Total prototype cost stays low.", "≤ 3,000 TL", "2,562.96 TL priced so far. Check stock for the fuse, holder and any missing pull-down resistors.", "mid", "#cost"],
     ["R10", "Must", "All 5 virtual robots finish without deadlock.", "20 of 20 runs finished", "Passed in simulation", "ok", "#fleet"],
     ["R11", "Could", "The robot follows grid lines by itself.", "3 cells with no manual input", "Stretch goal", "todo", null],
     ["R12", "Must", "The robot meets the lab safety checklist.", "3 A fuse fitted, onboard kill switch cuts wheel and lift power, USB plug accessible, secured wiring, ≤ 0.25 m/s, prototype label", "Checklist to tick before floor tests", "todo", null]

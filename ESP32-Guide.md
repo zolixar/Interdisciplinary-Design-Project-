@@ -157,16 +157,18 @@ The camera already uses 14 pins. Other pins are taken by the flash and PSRAM, th
 
 | Signal | GPIO | Goes to | Note |
 |---|---|---|---|
-| ENA (left speed) | 1 | L298N ENA | PWM. Jumper off; wire to the input pin, not the 5 V pin. |
+| ENA (left speed) | 1 | L298N ENA | PWM to the input pin, jumper removed. A 10 kΩ pull-down connects ENA to driver GND. |
 | IN1 | 21 | L298N IN1 | Left direction |
 | IN2 | 47 | L298N IN2 | Left direction |
-| ENB (right speed) | 14 | L298N ENB | PWM. Jumper off; wire to the input pin, not the 5 V pin. |
+| ENB (right speed) | 14 | L298N ENB | PWM to the input pin, jumper removed. A separate 10 kΩ pull-down connects ENB to driver GND. |
 | IN3 | 41 | L298N IN3 | Right direction |
 | IN4 | 42 | L298N IN4 | Right direction |
 | Servo signal | 2 | MG90S orange wire | 50 Hz PWM. If your board's LED sits on GPIO 2, it will glow dimly. That is harmless. |
 | GND | GND | L298N GND | Common reference for motor control and servo signals. |
 
-Carriers differ. **Before you wire, check that each pin reaches a header pin**: run the `p` pin check in RobotBringUp with the L298N unplugged and measure each pin with a multimeter (about 3.3 V when HIGH). If a pin is missing, pick another free pin from 1, 2, 14, 21, 41, 42 or 47 and change it in **both** sketches. The ESP32 pins are 3.3 V only. Never connect a 5 V signal to them.
+Before wiring, run the `p` pin check in RobotBringUp with the L298N unplugged. Each pin should read about 3.3 V when HIGH. All seven GPIOs in the table are assigned. If one is missing on your header, use the exact carrier pinout to identify an exposed, unused, output-capable GPIO. Update both sketches and repeat the pin check.
+
+With both supplies disconnected, check the driver schematic for onboard enable pull-downs. Fit a 10 kΩ resistor from each enable input that lacks one to driver GND. Keep the adjacent 5 V jumper pins clear of the ESP32 wires. With the motor leads disconnected, power the ESP32 and driver and verify both enable inputs stay near 0 V while reset is held and after startup at idle. [Signal diagram and wiring steps](website/index.html#driver)
 
 ## 6. Robot sketches
 
@@ -219,9 +221,9 @@ The robot also serves `GET /frame.jpg` (320 × 240 JPEG for the floor markers), 
 Start the dashboard from the project folder with the robot's address (see [README.md](README.md)):
 
 ~~~sh
-python3 server/main.py               # robot's own Wi-Fi, HTTP link (Mac joined to WareSync-Robot-XXXX)
-python3 server/main.py --link ws     # WebSocket link, lower delay
-python3 server/main.py --robot 10.0.0.7   # robot on a phone hotspot: use the address it prints
+.venv/bin/python server/main.py                    # robot's own Wi-Fi, HTTP link
+.venv/bin/python server/main.py --link ws          # robot's own Wi-Fi, WebSocket link
+.venv/bin/python server/main.py --robot 10.0.0.7   # hotspot example; use the robot's printed address
 ~~~
 
 ## 7. Restore the camera

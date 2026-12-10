@@ -41,7 +41,7 @@ code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 .figs{display:grid;gap:10px}
 .fig{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
 .fig span{display:block;color:var(--soft);font-size:13px}
-.fig b{font:600 24px "Space Grotesk",sans-serif;white-space:nowrap}
+.fig b{font:600 24px "Space Grotesk",sans-serif}
 .two{background:var(--zone);border-radius:10px;padding:14px 16px;font-size:15px}
 .two b{display:block;margin-bottom:4px}
 .wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding-block:20px 60px}
@@ -283,13 +283,14 @@ svg .tag{fill:var(--card);stroke:var(--orange);stroke-width:1.5}
           <tr><td data-l="Part">1.5 V AA alkaline cells (LR6)</td><td data-l="Qty" class="n">4</td><td data-l="Status"><span class="pill buy">budgeted</span></td><td data-l="Does">One matched set for the kit holder. <a href="https://www.avansas.com/aa--kalem-pil-c-146111">Four-pack estimate · 163 TL</a></td></tr>
           <tr><td data-l="Part">Onboard kill switch</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill have">have</span></td><td data-l="Does">Disconnects the AA supply to the drive and lift</td></tr>
           <tr><td data-l="Part">3 A fuse and matching inline holder</td><td data-l="Qty" class="n">1 each</td><td data-l="Status"><span class="pill buy">check lab stock</span></td><td data-l="Does">Protects the AA wiring upstream of the switch and both loads</td></tr>
+          <tr><td data-l="Part">10 kΩ pull-down resistors</td><td data-l="Qty" class="n">1 per enable</td><td data-l="Status"><span class="pill buy">check driver first</span></td><td data-l="Does">Keep ENA and ENB low during reset. Fit a resistor only on an input that lacks an onboard pull-down.</td></tr>
           <tr><td data-l="Part">Adjustable buck-boost regulator, set to 5.0 V</td><td data-l="Qty" class="n">1</td><td data-l="Status"><span class="pill buy">check lab stock</span></td><td data-l="Does">Supplies the servo and L298N logic from the AAs. <a href="https://robotikdepo.com/xl6009-lm2596s-otomatik-yukseltici-dusurucu-modul-hw-102">HW-102 price allowance · 224.95 TL</a></td></tr>
           <tr><td data-l="Part">Lever linkage and 150 g test pod materials</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">Lift arm, guides, pod</td></tr>
           <tr><td data-l="Part">Printed floor markers and matte tape</td><td data-l="Qty" class="n">1 lot</td><td data-l="Status"><span class="pill buy">buy</span></td><td data-l="Does">5 × 5 grid with 25 markers</td></tr>
         </tbody>
       </table>
       </div>
-      <p>Parts on hand (2,065.01 TL), one set of AAs (163 TL), a regulator (224.95 TL), lift materials (60 TL) and floor markers (50 TL) total <b>2,562.96 TL</b> before shipping. The onboard kill switch adds no purchase cost. The remaining 437.04 TL must cover the fuse and inline holder if unavailable from lab stock.</p>
+      <p>Parts on hand (2,065.01 TL), one set of AAs (163 TL), a regulator (224.95 TL), lift materials (60 TL) and floor markers (50 TL) total <b>2,562.96 TL</b> before shipping. The onboard kill switch adds no purchase cost. The remaining 437.04 TL must cover the fuse, holder and any missing pull-down resistors if the lab cannot supply them.</p>
       <div class="checks"><h4>Done when</h4>
         <label><input type="checkbox" data-k="parts-aa-fused"><span>Every part on the list is on the table.</span></label>
         <label><input type="checkbox" data-k="parts-usb-ready"><span>The power bank is charged and the USB-C cable fits the board’s TTL/UART socket.</span></label>
@@ -338,7 +339,14 @@ python3 live_camera.py</pre></div>
       <div class="chips" id="circChips" role="group" aria-label="Show the wires of one part"><span>Show:</span></div>
       <figure class="diagram circ"><div class="scroll">
         <svg viewBox="0 0 1000 650" role="img" aria-labelledby="circT" id="circSvg">
-          <title id="circT">The USB bank connects only to the ESP32 USB-C socket. The four-AA holder positive goes through a 3 A fuse and the onboard kill switch to the L298N motor supply and regulator input. The regulator feeds 5 V to L298N logic and servo red. The holder negative, regulator ground, driver ground, servo brown and ESP32 ground are joined.</title>
+          <title id="circT">The USB bank connects only to the ESP32 USB-C socket. The four-AA holder positive goes through a 3 A fuse and the onboard kill switch to the L298N motor supply and regulator input. The regulator feeds 5 V to L298N logic and servo red. The holder negative, regulator ground, driver ground, servo brown and ESP32 ground are joined. ENA and ENB each have a 10 kΩ pull-down to that ground.</title>
+          <defs>
+            <g id="enablePullDown">
+              <circle r="3.5" fill="var(--blue)"/>
+              <path d="M0 0 V6 l-3 2 6 3 -6 3 6 3 -6 3 3 2 V26 M-8 26 H8 M-5 30 H5 M-2 34 H2" fill="none" stroke="var(--ink)" stroke-width="1.7"/>
+              <text x="10" y="19" class="s">10 kΩ</text>
+            </g>
+          </defs>
 
           <g data-parts="power">
             <rect class="box" x="752" y="12" width="212" height="70" rx="8"/>
@@ -398,6 +406,10 @@ python3 live_camera.py</pre></div>
 
           <!-- signals ESP32 -> L298N -->
           <g data-parts="esp l298n" class="sig"><path d="M620 250 H720"/><path d="M620 290 H720"/><path d="M620 330 H720"/><path d="M620 370 H720"/><path d="M620 410 H720"/><path d="M620 450 H720"/></g>
+          <g data-parts="esp l298n">
+            <use href="#enablePullDown" x="650" y="250"/>
+            <use href="#enablePullDown" x="650" y="450"/>
+          </g>
 
           <!-- ESP32 -->
           <g data-parts="esp">
@@ -456,6 +468,8 @@ python3 live_camera.py</pre></div>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 41</td><td data-l="To">L298N · IN3</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 42</td><td data-l="To">L298N · IN4</td><td data-l="Wire">Jumper</td><td data-l="Why">Right direction</td></tr>
           <tr data-parts="esp l298n"><td data-l="From">ESP32 · GPIO 14</td><td data-l="To">L298N · ENB input pin</td><td data-l="Wire">Jumper</td><td data-l="Why">Right speed, PWM 1 kHz. Not the 5 V pin beside it</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ENA input</td><td data-l="To">L298N GND</td><td data-l="Wire">10 kΩ resistor</td><td data-l="Why">Holds the left bridge off during reset</td></tr>
+          <tr data-parts="esp l298n"><td data-l="From">ENB input</td><td data-l="To">L298N GND</td><td data-l="Wire">10 kΩ resistor</td><td data-l="Why">Holds the right bridge off during reset</td></tr>
           <tr data-parts="esp servo"><td data-l="From">ESP32 · GPIO 2</td><td data-l="To">Servo · orange</td><td data-l="Wire">Jumper</td><td data-l="Why">Lift position, PWM 50 Hz</td></tr>
           <tr data-parts="motors l298n"><td data-l="From">L298N · OUT1 and OUT2</td><td data-l="To">Left motor · its 2 wires</td><td data-l="Wire">Motor leads</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
           <tr data-parts="motors l298n"><td data-l="From">L298N · OUT3 and OUT4</td><td data-l="To">Right motor · its 2 wires</td><td data-l="Wire">Motor leads</td><td data-l="Why">Swap the two if it turns backwards</td></tr>
@@ -505,12 +519,14 @@ python3 live_camera.py</pre></div>
       <p class="lead">The L298N takes its motor power from the AA pack. Check the seven ESP32 signal pins with the AA switch off and the L298N disconnected.</p>
       <figure class="diagram"><div class="scroll">
         <svg viewBox="0 0 880 450" role="img" aria-labelledby="sigT">
-          <title id="sigT">Signal wiring in L298N header order: ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to ENA, IN1, IN2, IN3, IN4 and ENB. GPIO 2 goes to the servo signal. L298N OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
+          <title id="sigT">ESP32 GPIO 1, 21, 47, 41, 42 and 14 go to ENA, IN1, IN2, IN3, IN4 and ENB. Each enable input also connects through its own 10 kΩ resistor to L298N GND. GPIO 2 goes to the servo signal. OUT1 and OUT2 drive the left motor, OUT3 and OUT4 the right motor.</title>
           <rect class="box" x="20" y="40" width="170" height="390" rx="8"/><text x="105" y="70" text-anchor="middle" class="h">ESP32-S3</text>
           <g class="t" text-anchor="end">
             <text x="180" y="104">GPIO 1</text><text x="180" y="144">GPIO 21</text><text x="180" y="184">GPIO 47</text><text x="180" y="224">GPIO 41</text><text x="180" y="264">GPIO 42</text><text x="180" y="304">GPIO 14</text><text x="180" y="384">GPIO 2</text><text x="180" y="419">GND</text>
           </g>
           <g class="sig"><path d="M190 100 H470"/><path d="M190 140 H470"/><path d="M190 180 H470"/><path d="M190 220 H470"/><path d="M190 260 H470"/><path d="M190 300 H470"/><path d="M190 380 H690"/></g>
+          <use href="#enablePullDown" x="295" y="100"/>
+          <use href="#enablePullDown" x="295" y="300"/>
           <path class="gnd" d="M190 416 H790"/>
           <rect class="box" x="470" y="40" width="190" height="290" rx="8"/><text x="565" y="70" text-anchor="middle" class="h">L298N</text>
           <g class="t"><text x="482" y="104">ENA (jumper off)</text><text x="482" y="144">IN1</text><text x="482" y="184">IN2</text><text x="482" y="224">IN3</text><text x="482" y="264">IN4</text><text x="482" y="304">ENB (jumper off)</text></g>
@@ -522,7 +538,7 @@ python3 live_camera.py</pre></div>
           <rect class="box" x="690" y="345" width="180" height="62" rx="8"/><text x="780" y="368" text-anchor="middle" class="h">MG90S servo</text><text x="780" y="386" text-anchor="middle" class="s">orange signal · brown GND</text><text x="780" y="401" text-anchor="middle" class="s">red 5 V from regulator</text>
           <path class="gnd" d="M790 407 V416"/>
         </svg></div>
-        <figcaption>Blue = 3.3 V signals from the ESP32. If a wheel turns backwards, swap that motor's two wires at the OUT terminals.</figcaption>
+        <figcaption>Blue lines carry the ESP32 signals. Both pull-down ground symbols connect to L298N GND. If a wheel turns backwards, swap its two motor leads at the OUT terminals.</figcaption>
       </figure>
       <div class="scroll">
       <table>
@@ -538,25 +554,26 @@ python3 live_camera.py</pre></div>
       </table>
       </div>
       <ol class="do">
-        <li><b>Check the pins first.</b> Carriers differ. Upload <code>firmware/RobotBringUp</code> with the L298N unplugged, type <code>p</code>, and measure each pin: about 3.3 V when its turn comes. If one is missing on your header, use another free pin (1, 2, 14, 21, 41, 42, 47) and change it in both sketches.</li>
+        <li><b>Check the pins first.</b> Upload <code>firmware/RobotBringUp</code> with the L298N unplugged, type <code>p</code>, and check that each pin reaches about 3.3 V in turn. All seven listed GPIOs are assigned. If one is missing, check your exact carrier’s pinout for an exposed, unused, output-capable GPIO. Update both sketches and repeat the pin test before wiring.</li>
         <li><b>Pull the ENA and ENB jumpers off the L298N.</b> Each header has two pins: one is 5 V, the other is the ENA/ENB input. With power on, the 5 V pin reads 5 V. Connect the ESP32 wire <b>only to the input pin</b>. Touching the 5 V pin would damage the ESP32.</li>
-        <li>Connect IN1–IN4, the servo signal and GND. Verify that ENA and ENB are held low through ESP32 reset before connecting motor power.</li>
+        <li>With both supplies disconnected and the enable jumpers removed, check the driver schematic for a pull-down on each enable input. Fit a 10 kΩ resistor from each input that lacks one to L298N GND. Connect IN1–IN4, the servo signal and common ground.</li>
+        <li>Leave the motor leads disconnected. Power the ESP32 and driver, hold the ESP32 in reset and check that ENA and ENB each measure near 0 V relative to driver GND. Release reset and confirm both stay low at idle. Switch off both supplies before attaching the motors.</li>
         <li>Left motor to OUT1/OUT2, right motor to OUT3/OUT4, with the motor leads.</li>
         <li>Never use pins 0, 3, 4–13, 15–20, 26–40, 43–46 or 48. The camera, memory, USB and start-up use them (see the ESP32 guide, section 5).</li>
       </ol>
       <div class="checks"><h4>Done when</h4>
         <label><input type="checkbox" data-k="s5a"><span>Pin check passed for all 7 pins.</span></label>
-        <label><input type="checkbox" data-k="s5b"><span>ENA and ENB jumpers removed, wires only on the input pins.</span></label>
+        <label><input type="checkbox" data-k="enable-pulldowns"><span>Both enable jumpers are off. Each input has a pull-down and measures low during reset and at idle.</span></label>
         <label><input type="checkbox" data-k="s5c"><span>A second person checked every wire against the table.</span></label>
       </div>
     </section>
 
     <section class="step" id="lift" data-title="Lift">
       <h2><span class="num">7</span>Build the lift and the pod</h2>
-      <p class="lead">The servo turns a 4 cm lever by 20°. The tip rises 40 × sin 20° = 13.7 mm, more than the 10 mm we need (R4).</p>
+      <p class="lead">A horizontal 40 mm lever rises 13.7 mm at the tip when turned 20°. Allow 1–2 mm for the tip to engage the loop. With a 2 mm gap, the calculated pod lift is 11.7 mm before flex. R4 requires 10 mm of measured clearance under the loaded pod.</p>
       <figure class="diagram"><div class="scroll">
         <svg viewBox="0 0 820 320" role="img" aria-labelledby="liftT">
-          <title id="liftT">Side view of the lift: servo at the front of the robot turns a 4 cm lever. The lever tip sits under the pod's loop. Turning 20 degrees raises the pod 13.7 mm. Side guides stop the pod from swinging.</title>
+          <title id="liftT">The horizontal 40 mm lever starts 1–2 mm below the loop’s bearing surface. Its tip travels 13.7 mm through 20 degrees. Side guides steady the pod.</title>
           <line x1="20" y1="270" x2="800" y2="270" stroke="var(--ink)" stroke-width="2"/>
           <g stroke="var(--soft)" stroke-width="1"><path d="M30 270 l-10 12"/><path d="M90 270 l-10 12"/><path d="M150 270 l-10 12"/><path d="M210 270 l-10 12"/><path d="M270 270 l-10 12"/><path d="M330 270 l-10 12"/><path d="M390 270 l-10 12"/><path d="M450 270 l-10 12"/><path d="M510 270 l-10 12"/><path d="M570 270 l-10 12"/><path d="M630 270 l-10 12"/><path d="M690 270 l-10 12"/><path d="M750 270 l-10 12"/></g>
           <rect x="60" y="190" width="360" height="12" rx="3" fill="var(--zone)" stroke="var(--ink)"/>
@@ -577,14 +594,14 @@ python3 live_camera.py</pre></div>
           <!-- guide -->
           <rect x="470" y="140" width="8" height="100" fill="var(--soft)"/><text x="410" y="132" class="s">side guide</text>
           <!-- pod -->
-          <rect x="556" y="150" width="150" height="112" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
-          <rect x="556" y="150" width="150" height="112" rx="6" fill="var(--zone)" opacity=".6"/>
+          <rect x="556" y="150" width="150" height="120" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="556" y="150" width="150" height="120" rx="6" fill="var(--zone)" opacity=".6"/>
           <text x="631" y="200" text-anchor="middle" class="h">Pod 150 g</text><text x="631" y="220" text-anchor="middle" class="s">box + coins</text>
           <path d="M556 238 h-10 a6 6 0 0 0 0 14 h10" fill="none" stroke="var(--orange)" stroke-width="3"/>
-          <text x="560" y="292" class="s">loop on the back face,</text><text x="560" y="308" class="s">~12 mm above the floor</text>
+          <text x="560" y="292" class="s">1–2 mm gap above the tip</text>
           <!-- dims -->
           <path d="M450 290 H550" stroke="var(--ink)"/><path d="M450 284 v12 M550 284 v12" stroke="var(--ink)"/><text x="500" y="310" text-anchor="middle" class="t">40 mm lever</text>
-          <path d="M740 245 V211" stroke="var(--blue)"/><path d="M734 245 h12 M734 211 h12" stroke="var(--blue)"/><text x="752" y="232" class="t" style="fill:var(--blue)">13.7 mm</text>
+          <path d="M740 245 V211" stroke="var(--blue)"/><path d="M734 245 h12 M734 211 h12" stroke="var(--blue)"/><text x="752" y="222" class="s">Tip travel</text><text x="752" y="239" class="t" style="fill:var(--blue)">13.7 mm</text>
           <text x="60" y="40" class="h">Side view · front is to the right</text>
         </svg></div>
         <figcaption>Black = lever down (under the loop). Blue dashed = lever up 20°. The pod hangs from the lever tip and rests against the guides.</figcaption>
@@ -593,11 +610,10 @@ python3 live_camera.py</pre></div>
         <li>Mount the servo low at the front, shaft sideways, about 10 mm above the floor. A small bracket under the plate edge works (hot glue + 2 screws).</li>
         <li>Make the lever from a flat plastic or aluminium strip. Fix it to the servo horn with the horn screw. The tip must be <b>40 mm</b> from the shaft centre. Round its edges (H4).</li>
         <li>Fit two side guides (plastic strips) so the pod cannot swing or slide sideways. Keep the guides between the pod and the electronics (H9).</li>
-        <li>Pod: a small light box with coins inside, total <b>150 g</b> on the kitchen scale. Glue a loop (bent wire or a strip) to its back face, about 12 mm above the floor, so the lever tip slides under it.</li>
-        <li>Find the angles with RobotBringUp: type <code>u</code> and <code>d</code>. Set <code>LIFT_DOWN_DEG</code> so the tip just clears the floor and <code>LIFT_UP_DEG</code> 20–25° away.</li>
-        <li>With the bank and loaded AA holder secured, raise the 150 g pod and check that the caster stays on the floor.</li>
+        <li>Weigh the box and its contents to <b>150 g</b>. Use <code>d</code> in RobotBringUp and adjust <code>LIFT_DOWN_DEG</code> until the lowered lever is horizontal. With the pod resting on the floor, position its loop so the top of the tip slides under the bearing surface with a 1–2 mm vertical gap. Secure the loop there.</li>
+        <li>Set <code>LIFT_UP_DEG</code> for 20–25° of upward travel. With the bank and AA holder secured, press <code>u</code> and slide a 10 mm gauge under the raised pod. Check that the caster stays on the floor. Use the measured angles in both sketches.</li>
       </ol>
-      <div class="note"><p><b>If the servo struggles</b> (buzzing, stalling): the torque margin is tight (2.9 times stall torque, about zero under the one-third rule). Shorten the lever to 30 mm and turn 25°: 30 × sin 25° = 12.7 mm, still over 10 mm, and the torque need drops to about 0.47 kg·cm.</p></div>
+      <div class="note"><p>If the servo buzzes or stalls, check for binding. A 30 mm lever reduces the required torque. At 25° its tip travels 12.7 mm, leaving 10.7 mm before flex with a 2 mm gap. Repeat the loaded gauge check after changing the lever.</p></div>
       <div class="checks"><h4>Done when</h4>
         <label><input type="checkbox" data-k="s6a"><span>The pod weighs 150 g ±5 g.</span></label>
         <label><input type="checkbox" data-k="s6b"><span>The lift raises the pod at least 10 mm (gauge block passes under it).</span></label>
@@ -650,16 +666,11 @@ port='/dev/cu.usbmodem5D300083031'
           <h3>Floor grid</h3>
           <ol class="do">
             <li>Tape a 1.5 m × 1.5 m square with matte tape, then lines every 30 cm: 5 × 5 cells.</li>
-            <li>Print 25 ArUco markers (dictionary 4×4_50, IDs 0–24), 4 cm wide, on matte paper.</li>
-            <li>Tape one marker flat in the centre of each cell, all facing the same way.</li>
+            <li>From the project folder, run the command below to generate the 25 ArUco markers. Print <code>markers/sheet_1.png</code> and <code>markers/sheet_2.png</code> on matte A4 paper at actual size (100%). Measure a black square with a ruler. It should be 4.0 cm wide.</li>
+            <li>Keep each marker’s white border when cutting. Tape marker 0–24 in its matching cell, centred and facing the same way as the others.</li>
             <li>Check for glare from lamps and windows. Move lamps if a marker shines.</li>
           </ol>
-          <div class="code"><button type="button">Copy</button><pre># OpenCV 4.7 or newer. Easiest: .venv/bin/python tools/make_markers.py (also makes 2 A4 sheets)
-import cv2
-d = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
-for i in range(25):
-    cv2.imwrite(f"marker_{i:02}.png", cv2.aruco.generateImageMarker(d, i, 472))
-# 472 px = 4 cm at 300 dpi. Print at 100%.</pre></div>
+          <div class="code"><button type="button">Copy</button><pre>.venv/bin/python tools/make_markers.py</pre></div>
         </div>
         <figure class="diagram" style="margin-top:0"><div class="scroll">
           <svg viewBox="0 0 380 400" role="img" aria-labelledby="gridT" style="min-width:0">
@@ -744,13 +755,12 @@ for i in range(25):
       </table>
       </div>
       <h3>Start it</h3>
-      <div class="code"><button type="button">Copy</button><pre># simulation only (Python 3.10+, nothing to install)
-python3 server/main.py --robot ""
-# with the robot: join the Mac to WareSync-Robot-XXXX first (robot at 192.168.4.1, the default)
-python3 server/main.py            # add --link ws for the WebSocket
-# no robot at hand: a fake one in a second terminal
-python3 tools/fake_robot.py
-python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 8081</pre></div>
+      <p>For simulation only, run this from the project folder.</p>
+      <div class="code"><button type="button">Copy</button><pre>python3 server/main.py --robot ""</pre></div>
+      <p>For the real robot, join the Mac to <code>WareSync-Robot-XXXX</code>. The project’s Python environment includes OpenCV for floor-marker reads. The server connects to <code>192.168.4.1</code> by default. Add <code>--link ws</code> to use WebSocket.</p>
+      <div class="code"><button type="button">Copy</button><pre>.venv/bin/python server/main.py</pre></div>
+      <p>For a bench test with the fake robot, run <code>python3 tools/fake_robot.py</code> in one terminal and start the server in a second terminal.</p>
+      <div class="code"><button type="button">Copy</button><pre>.venv/bin/python server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 8081</pre></div>
       <p>Open <code>http://localhost:8000</code> on the Mac. On a phone joined to the same network (the robot's Wi-Fi), open the address the server prints. STOP is the big red button (space bar on a Mac). Arrow keys drive while held.</p>
       <h3>Robot link (same letters everywhere)</h3>
       <div class="scroll">
@@ -803,8 +813,8 @@ python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 
       <ol class="do">
         <li><b>First drive.</b> Verify the <a href="#power">power setup</a> and <a href="#driver">control wiring</a>, then follow step 10 for the 20 cm phone-controlled drive.</li>
         <li><b>Simulation.</b> Done. <code>python3 tests/test_planner.py</code> gives 0 collisions and 20 of 20 finished with locks on (22 collisions with locks off).</li>
-        <li><b>Server and page.</b> Done. Start <code>python3 server/main.py</code> and open the page on the phone and the Mac. Check the map moves and STOP pauses it.</li>
-        <li><b>Real robot link.</b> Upload the new <code>DriveOverWiFi</code>, start the server with <code>--robot</code>, then try <code>--link ws</code>. Tested so far only with <code>tools/fake_robot.py</code>.</li>
+        <li><b>Server and page.</b> Start the <a href="#software">simulation or real-robot server</a> and open the page on the phone and the Mac. Check the map moves and STOP pauses it.</li>
+        <li><b>Real robot link.</b> Upload <code>DriveOverWiFi</code>, join the robot’s Wi-Fi and run <code>.venv/bin/python server/main.py --robot 192.168.4.1</code>. To test WebSocket, restart the server with <code>--link ws</code> added. Link tests to date used <code>tools/fake_robot.py</code>.</li>
         <li><b>Markers.</b> OpenCV is set up in <code>.venv</code> and <code>tests/test_markers.py --synthetic</code> passes (25/25 IDs, offset ±0.3 cm, angle ±1°). Run <code>.venv/bin/python tools/make_markers.py</code>, print the sheets at 100%, tape them, then take the photo test under lab light.</li>
         <li><b>Evidence.</b> Run the scripts in <code>tests/</code>. They write to <code>logs/</code> for the test log in step 13.</li>
       </ol>
