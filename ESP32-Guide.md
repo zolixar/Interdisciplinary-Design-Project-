@@ -1,6 +1,6 @@
 # ESP32-S3 guide for the WareSync robot
 
-This guide covers the robot's brain: the **ESP32-S3 N16R8 board with the OV3660 camera**. It shows how to run the camera, upload a sketch, test the motors and lift, and drive the robot over Wi-Fi. The whole robot runs on one 5 V USB power bank. For the full build (chassis, power, wiring, lift), open the build guide website: [website/index.html](website/index.html).
+This guide covers the robot's brain: the **ESP32-S3 N16R8 board with the OV3660 camera**. It shows how to run the camera, upload a sketch, test the motors and lift, and drive the robot over Wi-Fi. A USB power bank powers the ESP32 camera board. The kit’s four-AA holder supplies the motors and lift. For the full build (chassis, power, wiring, lift), open the build guide website: [website/index.html](website/index.html).
 
 [Run the camera](#1-run-the-camera) · [Know your board](#2-know-your-board) · [Prepare the terminal](#3-prepare-the-terminal) · [Upload a sketch](#4-upload-a-sketch) · [Robot pins](#5-robot-pins) · [Robot sketches](#6-robot-sketches) · [Restore the camera](#7-restore-the-camera) · [Camera settings](#8-camera-settings) · [Troubleshoot](#9-troubleshoot)
 
@@ -135,14 +135,9 @@ Practise with a tiny sketch you can recognise.
 
 ## 5. Robot pins
 
-Power comes from one 5 V USB power bank with two ports:
+Plug the team’s 5 V USB power bank into the board’s **TTL/UART USB-C socket**. It powers the ESP32 and camera. For uploads and serial tests, move that same cable to the Mac. Leave the board’s 5V and 3V3 pins open.
 
-- **Port 1** goes over a USB-C cable to the ESP32's TTL/UART socket. It powers the board and camera alone. Leave the board's 5V and 3V3 pins empty.
-- **Port 2** goes over a cut USB cable to the L298N: red (+5 V) to the `12V` terminal, black to `GND`. Pull off the 5V-EN jumper and link the `12V` and `5V` terminals with a short wire. The servo takes its 5 V from the L298N `5V` terminal.
-- One jumper joins the ESP32 `GND` pin to the L298N `GND`.
-- Plug in port 1 first, wait 2 s, then port 2. Unplug port 2 first.
-
-See the [power guide](website/index.html#power).
+Fit four 1.5 V alkaline AAs in series in the kit holder (6 V nominal). Holder positive goes through a 3 A inline fuse beside the holder, then the existing onboard kill switch, before branching to the L298N motor input (`VS`, marked `12V`) and the input of a 5 V regulator. With `5V-EN` removed, the regulator feeds the L298N logic terminal and MG90S servo. Join holder negative, regulator ground, L298N GND, servo brown and ESP32 GND. Keep the USB and AA positives separate. See the [circuit](website/index.html#circuit) and [voltage checks](website/index.html#power).
 
 The camera already uses 14 pins. Other pins are taken by the flash and PSRAM, the USB, the TTL/UART link and the start-up "strapping" pins. The robot needs 7 more pins: 6 for the L298N motor driver and 1 for the servo.
 
@@ -179,14 +174,14 @@ Both sketches live in the [firmware](firmware/) folder and already contain `boot
 
 ### RobotBringUp: first motor and lift test
 
-Raise the wheels off the ground. Leave power bank port 2 unplugged while you upload. The Mac powers the ESP32 and carries the serial commands for this test.
+Raise the wheels off the ground. Keep the AA switch off while you upload. The Mac powers the ESP32 and carries the serial commands for this test.
 
 ~~~sh
 "$cli" compile --config-file "$config" --fqbn "$board" --upload --port "$port" firmware/RobotBringUp
 "$cli" monitor --config-file "$config" --port "$port" --config baudrate=115200
 ~~~
 
-Once the serial monitor shows the command menu, plug in port 2. Type one letter and press Return.
+Wait for the command menu and check polarity and the unloaded 5 V rail. With the wheels raised, turn on the AA switch. Use the minus key to lower the starting duty, then test a wheel command and the lift while measuring the loaded supplies. Type one letter and press Return.
 
 | Key | Action |
 |---|---|
@@ -203,7 +198,7 @@ If a wheel turns the wrong way, swap that motor's two wires on the L298N. If the
 1. Choose how the robot gets onto Wi-Fi:
    - **Its own network (the default).** Leave `WIFI_NAME` as it is. The robot makes a network called `WareSync-Robot-XXXX` and is always at `192.168.4.1`. It works in any room. University Wi-Fi does not work for the robot: it needs a personal login and blocks devices from reaching each other.
    - **A phone hotspot or home router.** Put its **2.4 GHz** name and password in `WIFI_NAME` and `WIFI_PASSWORD`. Do not share or commit the file with the real password in it.
-2. Unplug power bank port 2. With the ESP32 plugged into the Mac, upload with the Wi-Fi board settings.
+2. Turn the AA switch off. With the ESP32 plugged into the Mac, upload with the Wi-Fi board settings.
 
    ~~~sh
    "$cli" compile --config-file "$config" --fqbn "$board_wifi" --upload --port "$port" firmware/DriveOverWiFi
@@ -212,12 +207,12 @@ If a wheel turns the wrong way, swap that motor's two wires on the L298N. If the
 
 3. The monitor prints the robot's network, then `Open http://…`.
    - **On its own network:** it also prints `Robot Wi-Fi: WareSync-Robot-XXXX` and `Password: …`. The board made the password on its first start and keeps it through restarts and uploads. To choose your own, put 8 or more characters in `ROBOT_WIFI_PASSWORD`.
-4. Close the serial monitor and move the ESP32's USB cable from the Mac to power bank port 1. Join the phone or Mac to the robot's network or chosen hotspot. Open the address from the monitor (`http://192.168.4.1` on the robot's own network).
-5. Raise the wheels for the first test and plug in port 2 once the controls load. **Hold** a drive button to move. Release it or press **STOP** to stop. The nudge buttons make one short step (1 cm or about 4°) for centring on a cell.
+4. Close the serial monitor and move the ESP32's USB cable from the Mac to the power bank. Join the phone or Mac to the robot's network or chosen hotspot. Open the address from the monitor (`http://192.168.4.1` on the robot's own network).
+5. Check the camera feed. With the wheels raised, turn on the AA switch and **hold** a drive button to test motion. Release it or press **STOP** to stop. The nudge buttons make one short step (1 cm or about 4°) for centring on a cell.
 
 Safety built into the sketch: wheels stop when the button is released, when STOP is pressed, and when no command arrives for **0.5 s**. A watchdog restarts the board if the code freezes. Test all three stop cases before the robot touches the floor.
 
-Settings to calibrate in the sketch: `MAX_DUTY` (on 5 V the motors get only about 2–3 V through the L298N, so expect about 230–255; top speed must stay at or below **0.25 m/s**: time the robot over 1.5 m, which must take 6 s or more), `NUDGE_DUTY`, `TRIM_LEFT`/`TRIM_RIGHT` (if it pulls to one side) and the two lift angles.
+Calibrate `MAX_DUTY` on the assembled robot. A 1.5 m drive must take at least 6 s to meet the **0.25 m/s** speed limit. Adjust `NUDGE_DUTY` for short moves, `TRIM_LEFT` and `TRIM_RIGHT` for straight travel, and the lift angles for the pod.
 
 The robot also serves `GET /frame.jpg` (320 × 240 JPEG for the floor markers), `GET /cmd?c=F&id=1` and `GET /status`. For the Mac server it also has a **WebSocket on port 81**: send the text `F 12` (letter, space, command id) and it replies with the same JSON. Only one link is allowed at a time. Closing the link stops the wheels at once. The monitor prints `WebSocket link: ws://…:81/`.
 
@@ -304,8 +299,8 @@ The ribbon already connects these. The table is here so that you never use these
 | Serial monitor shows nonsense | Robot sketches use 115200. CameraTest uses 4000000 and sends raw JPEG bytes. |
 | Robot never joins Wi-Fi | Use the robot's own network (leave `WIFI_NAME` as it is). On a hotspot, use 2.4 GHz and check the name and password. 5 GHz and university login networks do not work. |
 | Robot network not in the Wi-Fi list | Check that the monitor printed `Robot Wi-Fi:`. Move closer. If the password is lost, read it again in the serial monitor (press RST). |
-| Board resets when the motors start | The ESP32 must be on port 1 alone, never on the L298N 5 V. Check the ground wire. If it still resets, use a power bank with at least 2 A per port. See the [power diagram](website/index.html#power). |
+| Board resets when the motors start | Test the board on USB with the AA switch off. Check the USB cable and the shared ground. Route motor return current directly to holder negative. See the [power checks](website/index.html#power). |
 | A wheel turns the wrong way | Swap that motor's two wires on the L298N output. |
-| Motors run at boot or never stop | Remove the ENA and ENB jumpers on the L298N. Plug in port 1 first, wait 2 s, then port 2. |
-| Robot too slow or stalls | Raise `MAX_DUTY` towards 255. Check that the wheels turn freely by hand. |
-| Power bank switches itself off | Some banks turn off when little current is drawn. Keep the ESP32 on the same bank, or use one without auto-off. |
+| Motors run at boot or never stop | Disconnect motor power. Check that the L298N enable jumpers are off and both inputs stay low through reset. |
+| Robot too slow or stalls | With power off, check that the wheels turn freely. Measure VS as the wheels start. If it falls below 5.8 V with 3.3 V control, stop and check the cells, holder contacts and leads. |
+| Power bank switches itself off | Test the USB cable and the bank’s low-current mode with the AA switch off. |

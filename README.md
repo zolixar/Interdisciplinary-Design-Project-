@@ -1,6 +1,8 @@
 # WareSync
 
-Team 48, Interdisciplinary Design Project. One real robot, powered by a single USB power bank, drives and lifts a 150 g pod when someone uses a phone or Mac. A 2D simulation shows 5 virtual robots sharing a 5 × 5 grid without collisions. Both run on one Mac server and appear on one web page.
+Team 48, Interdisciplinary Design Project. The robot drives and lifts a 150 g pod under phone or Mac control. A 2D simulation shows five virtual robots sharing a 5 × 5 grid. The Mac server shows both on one page.
+
+The USB power bank powers only the ESP32-S3 camera board. Four alkaline AAs in the 2WD kit holder supply the drive motors through the L298N. A 3 A inline fuse at holder positive and the onboard kill switch feed both the L298N motor supply and a regulated 5 V branch for the lift servo and driver logic.
 
 - **Build guide:** [website/index.html](website/index.html). Open it from Finder; it needs no server. Step 4 shows the whole circuit. Step 12 has the map of every folder and file.
 - **Board guide:** [ESP32-Guide.md](ESP32-Guide.md) covers the camera, uploads, pins and troubleshooting.
@@ -43,9 +45,9 @@ The page has two parts:
 
 The robot makes its own Wi-Fi network. The Mac has no internet while it is on that network. University Wi-Fi requires a personal login and blocks devices from reaching each other.
 
-1. Leave power bank port 2 (motors and servo) unplugged. Use the Mac's USB cable to upload [firmware/DriveOverWiFi](firmware/DriveOverWiFi/DriveOverWiFi.ino) as it is (ESP32 guide, section 6).
+1. Leave the onboard kill switch off. Use the Mac's USB cable to upload [firmware/DriveOverWiFi](firmware/DriveOverWiFi/DriveOverWiFi.ino) as it is (ESP32 guide, section 6).
 2. In the serial monitor, read the network name (`WareSync-Robot-XXXX`) and its password. The board made the password on its first start. It keeps it through restarts and uploads, and prints it at every start.
-3. Close the serial monitor and move the ESP32's USB cable from the Mac to power bank port 1. Wait 2 s, then plug in port 2 for the motors and servo ([power wiring](website/index.html#power)). Join the Mac to the robot's network when it reappears.
+3. Close the serial monitor and move the ESP32’s USB cable from the Mac to the power bank. Rejoin the robot’s Wi-Fi when it reappears. Check the camera with the AA switch off. Raise the wheels before switching on the motor and lift circuit for its first test. See the [wiring and voltage checks](website/index.html#power).
 4. Start the server:
 
    ```sh
@@ -57,7 +59,7 @@ The robot makes its own Wi-Fi network. The Mac has no internet while it is on th
 
 To use a phone hotspot instead, put its name and password in `WIFI_NAME` and `WIFI_PASSWORD` in the sketch. Never commit the file with a real password in it. Then start the server with `--robot <the address the robot prints>`.
 
-The robot stops by itself when it gets no command for 0.5 s. That covers a closed page, lost Wi-Fi or a crashed server. Pulling port 2 cuts the motors and servo at once.
+The robot stops by itself when it gets no command for 0.5 s. That covers a closed page, lost Wi-Fi or a crashed server.
 
 ## Without the robot: the fake robot
 

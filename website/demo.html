@@ -245,7 +245,7 @@ footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
       <div class="tile"><b>0</b><span>collisions in 20 runs with cell locks</span></div>
       <div class="tile"><b>0.29 s</b><span>STOP to wheels still, on paper</span></div>
       <div class="tile"><b>13.7 mm</b><span>lift height for a 150 g pod</span></div>
-      <div class="tile"><b>2,175 TL</b><span>total cost with the power bank</span></div>
+      <div class="tile"><b>2,563 TL</b><span>priced parts subtotal</span></div>
     </div>
   </div>
 </div>
@@ -448,13 +448,13 @@ footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
   <div class="in">
     <div class="eyebrow">Requirement R9</div>
     <h2>Prototype budget</h2>
-    <p class="lead">The instructor approved one 5 V USB power bank as the only power source: port 1 for the ESP32, port 2 for the motors and servo. We already own it, so no battery pack, charger, converters or fuse to buy.</p>
-    <p>Parts on hand are valued at 2,065.01 TL. We still buy 110 TL: 60 TL for the lift and pod and 50 TL for floor markers and tape.</p>
+    <p class="lead">The USB power bank supplies only the ESP32 camera board. Four alkaline AAs in the chassis kit’s holder power the motors through the L298N. AA positive passes through a 3 A inline fuse and the existing onboard kill switch before branching to the L298N motor input and the 5 V regulator for the lift and driver logic.</p>
+    <p>Parts on hand are valued at 2,065.01 TL, including the chassis kit. The onboard kill switch is already available. Allow 163 TL for one set of AAs, 224.95 TL for a regulator, 60 TL for the lift and pod and 50 TL for markers and tape. The subtotal excludes shipping and any purchase cost for the 3 A fuse and inline holder pending a lab-stock check. <a href="index.html#parts">Parts and price sources</a>.</p>
     <div class="budget" id="budget" role="img" aria-label="Budget bar"></div>
     <div class="scale"><span>0 TL</span><span>1,500 TL</span><span style="color:var(--red)">3,000 TL limit</span></div>
     <div class="row" style="margin-top:14px;justify-content:space-between">
       <label class="switch"><input type="checkbox" id="optIR">Add optional IR line sensors (about 100 TL)</label>
-      <div style="font-size:17px" aria-live="polite">Costed so far <b id="bTotal" style="font-family:'Space Grotesk'">2,175.01 TL</b> · available in budget <b id="bLeft" style="color:var(--green)">824.99 TL</b></div>
+      <div style="font-size:17px" aria-live="polite">Costed so far <b id="bTotal" style="font-family:'Space Grotesk'">2,562.96 TL</b> · available in budget <b id="bLeft" style="color:var(--green)">437.04 TL</b></div>
     </div>
   </div>
 </section>
@@ -467,7 +467,7 @@ footer{padding-block:30px 50px;color:var(--soft);font-size:15px}
     <div class="team">
       <div class="person"><b>Ameur El Heni</b><div class="d">Software Engineering</div><p>Mac server, path planner, cell locks, the 5 virtual robots and the web dashboard.</p></div>
       <div class="person"><b>Sidrah Süleyman</b><div class="d">Computer Engineering · Systems lead</div><p>Robot firmware, Wi-Fi link, safety stop, camera and the floor-marker decoder.</p></div>
-      <div class="person"><b>Alaallah Bai</b><div class="d">Computer Engineering</div><p>Power bank wiring, motors, servo, lift mechanism and run-time tests.</p></div>
+      <div class="person"><b>Alaallah Bai</b><div class="d">Computer Engineering</div><p>USB and AA power wiring, motors, servo, lift mechanism and run-time tests.</p></div>
       <div class="person"><b>Nazlican Tarakci</b><div class="d">Computer Engineering</div><p>Human factors, dashboard ergonomics, usability test and safety checklist.</p></div>
     </div>
   </div>
@@ -947,7 +947,9 @@ const robot = (() => {
     fctx.fillStyle = "rgba(0,0,0,.18)"; fctx.fillRect(-14.5, -6.5, 20, 14);
     fctx.fillStyle = "#1c2233"; fctx.strokeStyle = col.ink; fctx.lineWidth = 0.5;
     fctx.beginPath(); fctx.roundRect ? fctx.roundRect(-15, -7, 20, 14, 2) : fctx.rect(-15, -7, 20, 14); fctx.fill(); fctx.stroke();
-    fctx.fillStyle = "#2e7d5b"; fctx.fillRect(-13.5, -4.5, 6, 9); // power bank at rear
+    fctx.fillStyle = "#2e7d5b"; fctx.fillRect(-13.5, -5.6, 6, 4.8); // USB bank
+    fctx.fillStyle = "#d4ab65"; // cells in the kit holder
+    for (let cell = 0; cell < 4; cell++) fctx.fillRect(-13.5 + cell * 1.6, 1, 1.2, 4.8);
     fctx.fillStyle = "#b32020"; fctx.fillRect(-6.5, -3.5, 4.5, 7); // L298N
     fctx.fillStyle = "#0b0b0b"; fctx.fillRect(-3.25, -9.8, 6.5, 2.6); fctx.fillRect(-3.25, 7.2, 6.5, 2.6); // wheels
     fctx.fillStyle = "#ddd"; fctx.beginPath(); fctx.arc(-13, 0, 1.4, 0, 7); fctx.fill(); // caster
@@ -1097,13 +1099,13 @@ $("stopAll").onclick = () => { sim.stop(); robot.stop(); };
     ["R3", "Must", "Messages are fast and the dashboard shows the right cell.", "≤ 150 ms for 95% of 1,000 messages", "Passes on paper (90 ms)", "mid", "#robot"],
     ["R4", "Must", "The lever lifts, carries and puts down a pod.", "150 g lifted ≥ 10 mm, 3 cells, 19 of 20 trials", "Marginal: 2.9× stall torque, to test", "mid", "#robot"],
     ["R5", "Should", "A new user can spot a blocked aisle, change a task and press STOP.", "8 of 10 volunteers in ≤ 10 s", "Planned usability test", "todo", "#fleet"],
-    ["R6", "Must", "The ESP32 stays on while the robot drives and lifts.", "≥ 30 min on the power bank, 0 resets", "ESP32 on its own port; run-time test to do (about 3 h on 5,000 mAh on paper)", "mid", null],
+    ["R6", "Must", "The ESP32 stays on while the robot drives and lifts.", "≥ 30 min on USB bank and 4 AAs, 0 resets", "Drive-and-lift run on the assembled robot pending", "todo", null],
     ["R7", "Must", "Wheels stop after STOP, button release or Wi-Fi loss.", "≤ 1.0 s in 10 of 10 trials each", "Passes on paper (≤ 0.7 s)", "mid", "#safety"],
     ["R8", "Must", "Works from a phone and from a Mac.", "All commands 5 of 5 on each", "Robot page and dashboard built for both; 5 of 5 test to run", "mid", "#robot"],
-    ["R9", "Should", "Total prototype cost stays low.", "≤ 3,000 TL", "Passes: 2,175.01 TL with the power bank", "ok", "#cost"],
+    ["R9", "Should", "Total prototype cost stays low.", "≤ 3,000 TL", "2,562.96 TL priced so far. Fuse and holder stock check pending", "mid", "#cost"],
     ["R10", "Must", "All 5 virtual robots finish without deadlock.", "20 of 20 runs finished", "Passed in simulation", "ok", "#fleet"],
     ["R11", "Could", "The robot follows grid lines by itself.", "3 cells with no manual input", "Stretch goal", "todo", null],
-    ["R12", "Must", "The robot meets the lab safety checklist.", "5 V power bank with its own protection, unplug to switch off, secured wiring, ≤ 0.25 m/s, non-industrial label", "Checklist to tick before floor tests", "todo", null]
+    ["R12", "Must", "The robot meets the lab safety checklist.", "3 A fuse fitted, onboard kill switch cuts wheel and lift power, USB plug accessible, secured wiring, ≤ 0.25 m/s, prototype label", "Checklist to tick before floor tests", "todo", null]
   ];
   let f = "All";
   $("reqChips").innerHTML = ["All", "Must", "Should", "Could"].map(p => `<button class="chip" type="button" data-f="${p}" aria-pressed="${p === f}">${p}${p === "All" ? "" : ` (${REQ.filter(r => r[1] === p).length})`}</button>`).join("");
@@ -1121,8 +1123,12 @@ $("stopAll").onclick = () => { sim.stop(); robot.stop(); };
 (() => {
   const fmt = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function draw() {
-    const ir = $("optIR").checked ? 100 : 0, have = 2065.01, buy = 110.00, total = have + buy + ir, max = 3000;
-    $("budget").innerHTML = `<i style="width:${have / max * 100}%;background:var(--green)" title="Parts on hand">On hand ${fmt(have)} TL</i><i style="width:${buy / max * 100}%;background:var(--orange)" title="Lift and floor materials, ${fmt(buy)} TL"></i>` + (ir ? `<i style="width:${ir / max * 100}%;background:var(--r4)" title="Optional IR sensors, ${fmt(ir)} TL"></i>` : "");
+    const ir = $("optIR").checked ? 100 : 0;
+    const have = 2065.01;
+    const buy = 163 + 224.95 + 60 + 50; // Four AAs, regulator, lift and grid
+    const total = have + buy + ir;
+    const max = 3000;
+    $("budget").innerHTML = `<i style="width:${have / max * 100}%;background:var(--green)" title="Parts on hand">On hand ${fmt(have)} TL</i><i style="width:${buy / max * 100}%;background:var(--orange)" title="AA cells, regulator, lift and floor materials, ${fmt(buy)} TL"></i>` + (ir ? `<i style="width:${ir / max * 100}%;background:var(--r4)" title="Optional IR sensors, ${fmt(ir)} TL"></i>` : "");
     $("budget").setAttribute("aria-label", `Parts on hand ${fmt(have)} TL, estimated purchases ${fmt(buy + ir)} TL, budget ${fmt(max)} TL.`);
     $("bTotal").textContent = fmt(total) + " TL";
     $("bLeft").textContent = fmt(max - total) + " TL";
