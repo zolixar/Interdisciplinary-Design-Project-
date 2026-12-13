@@ -6,7 +6,7 @@
 WareSync is a low-cost hybrid test bench for evaluating warehouse multi-robot coordination on a 5 × 5 grid. It combines:
 
 - **Module A — Fleet Simulation:** Five virtual robots coordinated by prioritised space-time A\* with execution-time cell locks.
-- **Module B — Physical 2WD Robot:** An ESP32-S3 (`OV3660` floor camera) + L298N drive + `MG90S` pod-lifting lever controlled over Wi-Fi from either a phone browser or the shared Mac web dashboard.
+- **Module B — Physical 2WD robot.** An ESP32-S3 with an OV3660 floor camera controls two drive motors through an L298N. A phone or Mac browser controls the robot over Wi-Fi. The planned MG90S lift motor was never installed.
 
 *(Per the Week 13 demonstration scope, Module A and Module B run as separate modules on the same server and dashboard; live closed-loop physical–virtual coupling is planned as future work.)*
 
@@ -78,11 +78,20 @@ All scripts and the server write CSV logs to `logs/` (`test_planner.csv`, `laten
 
 - **Logic supply:** 5 V / 10,000 mAh USB power bank to ESP32-S3 UART USB-C (`5.02 V` measured); ESP32 `5V` and `3V3` pins stay unconnected.
 - **Actuator supply:** 4 × AA alkaline pack (`6.0 V` nominal, `6.38 V` max) through a reachable `10 A` manual kill switch and `22 AWG` leads to L298N `VS`; shared ground with ESP32-S3.
-- **Motor & lift:** L298N `ENA`/`ENB` jumpers removed (`GPIO 1, 14` 1 kHz PWM; `IN1–IN4` on `GPIO 21, 47, 41, 42`); `5V-EN` installed so the onboard 5 V regulator supplies L298N logic and the `MG90S` lift servo (`GPIO 2`, 50 Hz PWM, `90° ↔ 65°` at 1° per 15 ms).
-- **Safety status (`R12` unmet):** The prototype was built **without** the `3 A` inline fuse, `10 kΩ` enable pull-downs, or external `HW-102` regulator planned earlier (`2,145.01 TL` final BOM). Consequently, the AA circuit has manual switching only (no automatic overcurrent protection), enable levels during MCU reset were not verified, and **requirement `R12` failed `T11`** despite passing voltage (`6.38 V`) and speed (`0.190 m/s` max at duty `240`) bounds. Keep actuator power off until overcurrent protection is fitted and cleared by lab staff.
+- **Motor driver.** The L298N uses `GPIO 1, 14` for 1 kHz PWM on `ENA` and `ENB`, with the enable jumpers removed. `IN1–IN4` use `GPIO 21, 47, 41, 42`. The `5V-EN` jumper is fitted so the onboard regulator powers the driver logic. The firmware reserves `GPIO 2` for the lift, but the pin is unconnected.
+- **Final bill of materials.** The eight items in the prototype total **1,950.01 TL**. The total excludes the uninstalled MG90S.
+- **Electrical safety.** The AA circuit has a manual switch only. The planned 3 A fuse, 10 kΩ enable pull-downs and external HW-102 regulator were omitted. Enable levels during reset were not verified. **Keep actuator power off until overcurrent protection is fitted and cleared by lab staff.**
 - **Failsafe stop:** Releasing a drive button, pressing `STOP`, losing Wi-Fi, or missing commands for `0.5 s` disables motor drive (`ENA = ENB = 0`, free-running coast stop; measured ≤`0.83 s` to wheel rest in `T8`).
 
-*(Note: [website/index.html](website/index.html) and [ESP32-Guide.md](ESP32-Guide.md) document an earlier planned wiring variant with a 3 A fuse, pull-downs, and external 5 V regulator.)*
+[The build guide](website/index.html) and [ESP32-Guide.md](ESP32-Guide.md) describe an earlier wiring plan. The final report documents the installed hardware in Appendix C.
+
+### Failed verification tests
+
+| Test | Requirement | Outcome |
+|---|---|---|
+| **T5 failed** | R4 · Pod lift | The missing lift motor prevented all 20 planned trials. No lift heights were measured. |
+| **T9 failed** | R8 · Phone and Mac control | The nine drive, nudge and STOP commands worked in all ten trials, five per device across both interfaces. The two lift commands could not produce the physical motion required for a pass. |
+| **T11 failed** | R12 · Lab safety | The AA circuit lacked automatic overcurrent protection. Voltage and speed met their limits, with a maximum reading of 6.38 V and a fastest run averaging 0.190 m/s at duty 240. |
 
 ---
 
@@ -94,7 +103,7 @@ All scripts and the server write CSV logs to `logs/` (`test_planner.csv`, `laten
 | `L` / `R` | Curve forward left / right (inner wheel at `35%` of outer drive duty) |
 | `NF` / `NB` | Timed nudge pulse (`100 ms` at duty `200`, ~1 cm) |
 | `NL` / `NR` | Timed pivot pulse (`50 ms` at duty `200`, ~4°) |
-| `U` / `D` | Smooth servo lift up (`65°`) / down (`90°`) |
+| `U` / `D` | Set the software target to up (`65°`) or down (`90°`). The `lift` status reports that target. No motor is connected to move the lift. |
 | `S` | Immediate motor-drive cut-off (`ENA = ENB = 0`, coast to rest) |
 | `GET /speed?d=N` | Set live drive duty (`60–240`; resets to `160` on reboot) |
 
