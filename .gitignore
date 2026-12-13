@@ -5,6 +5,15 @@ markers/
 # Photos for tests/test_markers.py can be large; keep them out unless the team agrees
 tests/marker_photos/
 __pycache__/
+*.pyc
 # Python virtual environment with OpenCV (make it again with python3 -m venv .venv)
 .venv/
+# OS, editor, and Microsoft Word temporary/lock files
 .DS_Store
+~$*
+# Local assistant / IDE config
+.claude/
+# Local scratch media and course/submission documents (submitted via LMS, not public GitHub)
+robot.png
+Course Materials/
+Finished Assignments/

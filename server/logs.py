@@ -39,7 +39,10 @@ def _writer(name, header):
 
 def write(name, *values, header=None):
     """Add one row to logs/<name>.csv. The time column is added for you."""
-    f, w = _writer(name, header or HEADERS.get(name) or ["time"] + [f"v{i}" for i in range(len(values))])
+    cols = header or HEADERS.get(name) or ["time"] + [f"v{i}" for i in range(len(values))]
+    if cols and cols[0] != "time":
+        cols = ["time", *cols]
+    f, w = _writer(name, cols)
     w.writerow([datetime.now().isoformat(timespec="milliseconds"), *values])
     f.flush()
 

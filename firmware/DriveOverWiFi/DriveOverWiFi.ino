@@ -20,13 +20,14 @@
 //   - releasing the button or pressing STOP stops the wheels at once
 //   - no command for 0.5 s -> wheels stop (lost Wi-Fi, closed page, crashed host)
 //   - the loop watchdog restarts the board if the code freezes
-//   - motors are off at boot: plug power bank port 1 (ESP32) in first, wait 2 s, then port 2 (motors)
+//   - start the ESP32 on USB with the AA switch off. Enable motor power once the controls are ready.
 //
 // HTTP interface (the robot's own page and the Mac server with --link http):
 //   GET /cmd?c=F&id=12   c = F B L R (hold) | NF NB NL NR (nudge) | U D (lift) | S (stop)
 //                        reply: {"state":"...","last":12,"lift":"down"}
 //   GET /frame.jpg       one 320x240 JPEG from the floor camera
 //   GET /status          same JSON as /cmd, without a command
+//   GET /speed?d=150     set the drive speed (duty MIN_DUTY..MAX_DUTY); the page slider uses it
 //
 // WebSocket interface (the Mac server with --link ws, lower delay, R3):
 //   ws://<robot>:81/     send the text "F 12" (letter, space, command id)
@@ -56,11 +57,14 @@ const int PIN_ENB = 14, PIN_IN3 = 41, PIN_IN4 = 42;  // right motor
 const int PIN_SERVO = 2;
 
 // ---- Settings to calibrate (build guide, step "First drive") ----
-// Power bank: 5 V into the L298N leaves the motors only about 2-3 V, so the duty is high.
-const int MAX_DUTY = 240;          // top speed must stay at or below 0.25 m/s (1.5 m in 6 s or more). Lower if faster.
+// Calibrate drive and nudge duty with the four-AA holder installed and the pod loaded.
+const int MAX_DUTY = 240;          // highest duty the speed slider allows
+const int START_DUTY = 160;        // speed at power-on, before the slider moves. Top speed must stay at or below 0.25 m/s (1.5 m in 6 s or more).
+const int MIN_DUTY = 60;           // lowest duty the speed slider allows
 const int NUDGE_DUTY = 200;        // lowest duty where both wheels start every time; aim for about 0.10 m/s
 const int TRIM_LEFT = 0;           // add or remove duty if the robot pulls to one side
 const int TRIM_RIGHT = 0;
+const int TURN_INNER_PERCENT = 35;  // Left/Right: inner wheel runs at this % of the drive speed, so the robot curves forward. 0 = pivot on the inner wheel.
 const uint32_t NUDGE_LINE_MS = 100;   // 0.10 m/s x 0.1 s = 1 cm
 const uint32_t NUDGE_TURN_MS = 50;    // about 4 degrees
 const uint32_t TIMEOUT_MS = 500;      // stop when no command arrives for 0.5 s
@@ -68,6 +72,8 @@ const int LIFT_DOWN_DEG = 90, LIFT_UP_DEG = 65;
 
 const uint32_t MOTOR_HZ = 1000, SERVO_HZ = 50;
 const uint8_t MOTOR_BITS = 8, SERVO_BITS = 14;
+
+int driveDuty = START_DUTY;        // live drive speed, set from the page slider (GET /speed?d=)
 
 WebServer server(80);
 WiFiServer wsServer(81);
@@ -87,13 +93,15 @@ void writeServo(int deg) {
   ledcWrite(PIN_SERVO, us * ((1 << SERVO_BITS) - 1) / 20000);
 }
 
-void wheels(int left, int right, int duty) {  // -1 back, 0 stop, +1 forward
+// -1 back, 0 stop, +1 forward. dutyRight < 0 means the same duty as the left wheel.
+void wheels(int left, int right, int duty, int dutyRight = -1) {
+  if (dutyRight < 0) dutyRight = duty;
   digitalWrite(PIN_IN1, left > 0);
   digitalWrite(PIN_IN2, left < 0);
   digitalWrite(PIN_IN3, right > 0);
   digitalWrite(PIN_IN4, right < 0);
   ledcWrite(PIN_ENA, left ? constrain(duty + TRIM_LEFT, 0, 255) : 0);
-  ledcWrite(PIN_ENB, right ? constrain(duty + TRIM_RIGHT, 0, 255) : 0);
+  ledcWrite(PIN_ENB, right ? constrain(dutyRight + TRIM_RIGHT, 0, 255) : 0);
   driving = left || right;
 }
 
@@ -104,14 +112,20 @@ void stopWheels(const char *why) {
 }
 
 void statusJson(char *json, size_t size, bool statusOnly) {
-  snprintf(json, size, "{\"state\":\"%s\",\"last\":%ld,\"lift\":\"%s\"%s}", state, lastId,
-           servoTarget == LIFT_UP_DEG ? "up" : "down", statusOnly ? ",\"status\":true" : "");
+  snprintf(json, size, "{\"state\":\"%s\",\"last\":%ld,\"lift\":\"%s\",\"speed\":%d%s}", state, lastId,
+           servoTarget == LIFT_UP_DEG ? "up" : "down", driveDuty, statusOnly ? ",\"status\":true" : "");
 }
 
 void reply() {
-  char json[112];
+  char json[128];
   statusJson(json, sizeof json, false);
   server.send(200, "application/json", json);
+}
+
+// GET /speed?d=150 sets the live drive speed (clamped to MIN_DUTY..MAX_DUTY). Lost at restart.
+void handleSpeed() {
+  if (server.hasArg("d")) driveDuty = constrain(server.arg("d").toInt(), MIN_DUTY, MAX_DUTY);
+  reply();
 }
 
 // Runs one command letter. Used by HTTP /cmd and by the WebSocket. false = unknown letter.
@@ -119,10 +133,11 @@ bool runCommand(const String &c, long id) {
   lastId = id;
   lastCommandMs = millis();
   if (c == "S") stopWheels("stopped");
-  else if (c == "F") { wheels(1, 1, MAX_DUTY); state = "forward"; }
-  else if (c == "B") { wheels(-1, -1, MAX_DUTY); state = "back"; }
-  else if (c == "L") { wheels(-1, 1, MAX_DUTY); state = "left"; }
-  else if (c == "R") { wheels(1, -1, MAX_DUTY); state = "right"; }
+  else if (c == "F") { wheels(1, 1, driveDuty); state = "forward"; }
+  else if (c == "B") { wheels(-1, -1, driveDuty); state = "back"; }
+  // Left/Right curve forward: the inner wheel turns slower than the outer one.
+  else if (c == "L") { int inner = driveDuty * TURN_INNER_PERCENT / 100; wheels(inner ? 1 : 0, 1, inner, driveDuty); state = "left"; }
+  else if (c == "R") { int inner = driveDuty * TURN_INNER_PERCENT / 100; wheels(1, inner ? 1 : 0, driveDuty, inner); state = "right"; }
   else if (c == "NF" || c == "NB" || c == "NL" || c == "NR") {
     int l = (c == "NF" || c == "NR") ? 1 : -1;
     int r = (c == "NF" || c == "NL") ? 1 : -1;
@@ -229,7 +244,7 @@ void wsPoll() {
   int space = text.indexOf(' ');
   String c = space < 0 ? text : text.substring(0, space);
   long id = space < 0 ? 0 : text.substring(space + 1).toInt();
-  char json[112];
+  char json[128];
   if (c == "?") statusJson(json, sizeof json, true);
   else if (runCommand(c, id)) statusJson(json, sizeof json, false);
   else snprintf(json, sizeof json, "{\"error\":\"unknown command\",\"last\":%ld}", id);
@@ -254,15 +269,22 @@ img{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;transform:rota
 button{min-height:64px;font:600 18px system-ui;border:0;border-radius:10px;background:#2b3a4a;color:#fff;touch-action:none;user-select:none}
 button:active{background:#4b6a8a}#stop{background:#c62828;min-height:84px;font-size:26px}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#st{font-family:ui-monospace,monospace}
+.spd{display:grid;grid-template-columns:auto 1fr 3ch;gap:10px;align-items:center}#spd{width:100%;height:36px}
 </style><img id="cam" alt="Floor camera"><div id="st">connecting</div>
 <div class="pad"><span></span><button data-h="F">Forward</button><span></span>
 <button data-h="L">Left</button><span></span><button data-h="R">Right</button>
 <span></span><button data-h="B">Back</button><span></span></div>
 <div class="row"><button data-n="NF">Nudge F</button><button data-n="NB">Nudge B</button><button data-n="NL">Nudge L</button><button data-n="NR">Nudge R</button></div>
 <div class="row" style="grid-template-columns:1fr 1fr"><button data-n="U">Lift up</button><button data-n="D">Lift down</button></div>
+<label class="spd">Speed <input id="spd" type="range" min="%MIN%" max="%MAX%" step="5"> <b id="spv"></b></label>
 <button id="stop">STOP</button><script>
 let id=0,timer=null;const st=document.getElementById('st');
-async function send(c){try{const r=await fetch('/cmd?c='+c+'&id='+(++id));const j=await r.json();st.textContent=j.state+' | lift '+j.lift+' | #'+j.last}catch(e){st.textContent='no answer from robot'}}
+async function send(c){try{const r=await fetch('/cmd?c='+c+'&id='+(++id));const j=await r.json();show(j)}catch(e){st.textContent='no answer from robot'}}
+const spd=document.getElementById('spd'),spv=document.getElementById('spv');let sliding=false;
+function show(j){st.textContent=j.state+' | lift '+j.lift+' | #'+j.last;if(!sliding){spd.value=j.speed;spv.textContent=j.speed}}
+spd.oninput=()=>{sliding=true;spv.textContent=spd.value;fetch('/speed?d='+spd.value)};
+spd.onchange=()=>{fetch('/speed?d='+spd.value).then(r=>r.json()).then(j=>{sliding=false;show(j)})};
+fetch('/status').then(r=>r.json()).then(show).catch(()=>{});
 function release(){if(timer){clearInterval(timer);timer=null;send('S')}}
 document.querySelectorAll('[data-h]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);release();send(b.dataset.h);timer=setInterval(()=>send(b.dataset.h),200)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=release});
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>send(b.dataset.n));
@@ -357,9 +379,15 @@ void setup() {
   String address = startWiFi();
   Serial.printf("Open http://%s on your phone or Mac\n", address.c_str());
 
-  server.on("/", [] { server.send_P(200, "text/html", PAGE); });
+  server.on("/", [] {
+    String page = FPSTR(PAGE);
+    page.replace("%MIN%", String(MIN_DUTY));
+    page.replace("%MAX%", String(MAX_DUTY));
+    server.send(200, "text/html", page);
+  });
   server.on("/cmd", handleCommand);
   server.on("/status", reply);
+  server.on("/speed", handleSpeed);
   server.on("/frame.jpg", handleFrame);
   server.begin();
   wsServer.begin();

@@ -46,7 +46,7 @@ def run(seed, locks_on):
 def main():
     t0 = time.time()
     result = {}
-    header = ["seed", "locks_on", "plan_found", "collisions", "finished", "steps"]
+    header = ["time", "seed", "locks_on", "plan_found", "collisions", "finished", "steps"]
     for locks_on in (True, False):
         hits = done = planned = 0
         for seed in range(RUNS):

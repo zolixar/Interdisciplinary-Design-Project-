@@ -1,143 +1,117 @@
-# WareSync
+# WareSync — Warehouse Robot Coordination Test Bench
 
-Team 48, Interdisciplinary Design Project. The robot drives and lifts a 150 g pod under phone or Mac control. A 2D simulation shows five virtual robots sharing a 5 × 5 grid. The Mac server shows both on one page.
+**Team 48** · Interdisciplinary Design Project (`1400411003`, Section 2, Fall 2026)  
+**Team:** Ameur El Heni (SE), Alaallah Bai (CE), Sidrah Süleyman (CE), Nazlican Tarakci (CE)
 
-The USB power bank powers only the ESP32-S3 camera board. Four alkaline AAs in the 2WD kit holder supply the drive motors through the L298N. A 3 A inline fuse at holder positive and the onboard kill switch feed both the L298N motor supply and a regulated 5 V branch for the lift servo and driver logic.
+WareSync is a low-cost hybrid test bench for evaluating warehouse multi-robot coordination on a 5 × 5 grid. It combines:
 
-- **Build guide:** [website/index.html](website/index.html). Open it from Finder; it needs no server. Step 4 shows the whole circuit. Step 12 has the map of every folder and file.
-- **Board guide:** [ESP32-Guide.md](ESP32-Guide.md) covers the camera, uploads, pins and troubleshooting.
-- **Project demo:** [website/demo.html](website/demo.html)
+- **Module A — Fleet Simulation:** Five virtual robots coordinated by prioritised space-time A\* with execution-time cell locks.
+- **Module B — Physical 2WD Robot:** An ESP32-S3 (`OV3660` floor camera) + L298N drive + `MG90S` pod-lifting lever controlled over Wi-Fi from either a phone browser or the shared Mac web dashboard.
 
-## Start the dashboard (simulation only)
+*(Per the Week 13 demonstration scope, Module A and Module B run as separate modules on the same server and dashboard; live closed-loop physical–virtual coupling is planned as future work.)*
 
-You need Python 3.10 or newer and nothing else.
+---
 
-```sh
-cd "$HOME/Github Projects/Interdisciplinary Design Project "
-```
+## Quick Start
+
+Requires **Python 3.10+**. The server and simulation use only the Python standard library; OpenCV is only needed for ArUco floor-marker decoding.
+
+### 1. Simulation-only dashboard (no hardware needed)
 
 ```sh
 python3 server/main.py --robot ""
 ```
 
-The empty `--robot ""` means there is no robot.
+Open **<http://localhost:8000>** on the host computer (or open the printed LAN address from a phone on the same Wi-Fi). Press `Ctrl+C` to stop.
 
-- **On this Mac:** open <http://localhost:8000>.
-- **On a phone:** join the same Wi-Fi as the Mac and open the address the server prints, for example `http://192.168.4.2:8000`.
-- **To stop the server:** press **Ctrl+C**.
+- **Module A:** Pause/Run, New run, toggle **Cell locks** on/off (turn off to observe delay-induced collisions), **Block aisles** (tap any cell), and **New task**.
+- **Emergency STOP:** The large red **STOP** button (or `Space` on desktop) cuts robot drive and pauses the simulation.
 
-The page has two parts:
+### 2. Local dashboard test with the simulated robot (`fake_robot.py`)
 
-- **A · Fleet simulation**: 5 virtual robots with tasks.
-  - **Pause / Run** stops and restarts the robots.
-  - **New run** starts again with new tasks.
-  - **Cell locks** turns the locks on or off (off shows the collisions).
-  - **Block aisles**: turn it on, then tap a cell to block or open it.
-  - **New task** gives one robot a new task.
-- **B · Real robot**: the floor camera, robot state, lift, cell, marker read and round trip.
-  - Hold **Forward / Left / Right / Back** to drive.
-  - **Nudge** moves 1 cm or about 4°.
-  - **Lift up / Lift down** moves the lift.
-  - **Arrived** sets the robot's cell.
-- **STOP** (red, the biggest button) stops the robot and pauses the simulation. On a Mac, the arrow keys drive and the space bar is STOP.
-
-## With the real robot
-
-The robot makes its own Wi-Fi network. The Mac has no internet while it is on that network. University Wi-Fi requires a personal login and blocks devices from reaching each other.
-
-1. Leave the onboard kill switch off. Use the Mac's USB cable to upload [firmware/DriveOverWiFi](firmware/DriveOverWiFi/DriveOverWiFi.ino) as it is (ESP32 guide, section 6).
-2. In the serial monitor, read the network name (`WareSync-Robot-XXXX`) and its password. The board made the password on its first start. It keeps it through restarts and uploads, and prints it at every start.
-3. Close the serial monitor and move the ESP32’s USB cable from the Mac to the power bank. Rejoin the robot’s Wi-Fi when it reappears. Check the camera with the AA switch off. Raise the wheels before switching on the motor and lift circuit for its first test. See the [wiring and voltage checks](website/index.html#power).
-4. Start the server:
-
-   ```sh
-   .venv/bin/python server/main.py
-   ```
-
-   The robot is always at `192.168.4.1`, which is the server's default. Add `--link ws` to use the WebSocket link on port 81, which has a lower delay. Without it, the server uses HTTP `/cmd`.
-5. Join the phone to the same network and open the address the server prints, for example `http://192.168.4.2:8000`.
-
-To use a phone hotspot instead, put its name and password in `WIFI_NAME` and `WIFI_PASSWORD` in the sketch. Never commit the file with a real password in it. Then start the server with `--robot <the address the robot prints>`.
-
-The robot stops by itself when it gets no command for 0.5 s. That covers a closed page, lost Wi-Fi or a crashed server.
-
-## Without the robot: the fake robot
-
-`tools/fake_robot.py` answers exactly like the firmware, so you can test the page and the link at home:
-
+Terminal 1:
 ```sh
 python3 tools/fake_robot.py
 ```
 
-In a second terminal:
-
+Terminal 2:
 ```sh
 python3 server/main.py --robot 127.0.0.1 --robot-http-port 8080 --robot-ws-port 8081
 ```
 
-## Floor markers (OpenCV)
+*(Note: `tools/fake_robot.py` mirrors the core HTTP/WebSocket command and status protocol using a synthetic PNG frame and omits the `/speed` endpoint.)*
 
-The server runs without OpenCV. Only reading the floor markers needs it. Homebrew's Python refuses global installs, so OpenCV goes into a virtual environment, `.venv`, in the project folder. Set it up once:
+### 3. With the physical ESP32-S3 robot
 
-```sh
-python3 -m venv .venv
-```
+The robot creates its own WPA2 Wi-Fi access point (`WareSync-Robot-XXXX`, IP `192.168.4.1`) with a board-generated password printed on the USB serial monitor (`115200` baud) at every boot.
 
-```sh
-.venv/bin/pip install -r server/requirements.txt
-```
+1. Keep the AA kill switch **OFF**. Flash [firmware/DriveOverWiFi/DriveOverWiFi.ino](firmware/DriveOverWiFi/DriveOverWiFi.ino) (keeping `bootloader.bin` in the sketch folder for the XMC flash chip; see [ESP32-Guide.md](ESP32-Guide.md)).
+2. Read the SSID and password from the serial monitor, then move the ESP32-S3 USB-C cable from the Mac to the 5 V USB power bank.
+3. **Direct phone control (no Mac needed):** Join `WareSync-Robot-XXXX` and open `http://192.168.4.1` (includes the live speed slider, duty `60–240`, default `160`).
+4. **Mac fleet dashboard mode:** Install OpenCV once (for ArUco markers), join `WareSync-Robot-XXXX`, and start the server:
+   ```sh
+   python3 -m venv .venv
+   .venv/bin/pip install -r server/requirements.txt
+   .venv/bin/python server/main.py          # add --link ws for WebSocket (port 81)
+   ```
 
-Then use `.venv/bin/python` in place of `python3` whenever you need the markers:
-
+Generate printable 4.0 cm ArUco floor markers (25 markers on 2 A4 sheets at 300 dpi):
 ```sh
 .venv/bin/python tools/make_markers.py
 ```
 
-```sh
-.venv/bin/python server/main.py
-```
+---
 
-`make_markers.py` writes 25 markers and 2 A4 sheets into `markers/`, with 300 dpi stored in each file. Print them at 100%. Each black square must measure 4.0 cm. Tape marker N in cell N; the IDs go row by row.
+## Automated Verification Scripts
 
-## Tests (evidence for the test log, step 13)
-
-| Script | Requirement | Pass |
+| Command | Checks | Expected Result |
 |---|---|---|
-| `python3 tests/test_planner.py` | R1, R10 | 0 collisions and 20/20 runs finished |
-| `python3 tests/latency_test.py --robot <address>` | R3 | 95% of 1,000 round trips ≤ 150 ms |
-| `.venv/bin/python tests/test_markers.py` | R2, R3 | all 25 IDs read from photos, misses ≤ 5% (`--synthetic` checks the decoder alone) |
+| `python3 tests/test_planner.py` | `R1`, `R10` (T1) | 20/20 finished; **0 collisions** with cell locks on vs. **22 collisions** across 7 runs with locks off |
+| `.venv/bin/python tests/test_markers.py --synthetic` | `R2` decoder (T2) | **25/25** synthetic markers decoded within ±0.3 cm and ±1° |
+| `python3 tests/latency_test.py --robot 192.168.4.1` | `R3` latency (T4) | ≥95% of 1,000 `S` round trips ≤150 ms *(measured: **995/1,000**, median 23.5 ms, p95 60.4 ms, max 209.1 ms)* |
 
-Each script writes timestamped CSV files into `logs/`. The server also writes:
+All scripts and the server write CSV logs to `logs/` (`test_planner.csv`, `latency.csv`, `round_trips.csv`, `collisions.csv`, `stops.csv`, `events.csv`), which is excluded by `.gitignore`.
 
-- `collisions.csv` (R1)
-- `round_trips.csv` (R3)
-- `stops.csv` (R7)
-- `events.csv`
+---
 
-Do not commit `logs/`.
+## As-Built Hardware & Safety Notice
 
-## Folders
+- **Logic supply:** 5 V / 10,000 mAh USB power bank to ESP32-S3 UART USB-C (`5.02 V` measured); ESP32 `5V` and `3V3` pins stay unconnected.
+- **Actuator supply:** 4 × AA alkaline pack (`6.0 V` nominal, `6.38 V` max) through a reachable `10 A` manual kill switch and `22 AWG` leads to L298N `VS`; shared ground with ESP32-S3.
+- **Motor & lift:** L298N `ENA`/`ENB` jumpers removed (`GPIO 1, 14` 1 kHz PWM; `IN1–IN4` on `GPIO 21, 47, 41, 42`); `5V-EN` installed so the onboard 5 V regulator supplies L298N logic and the `MG90S` lift servo (`GPIO 2`, 50 Hz PWM, `90° ↔ 65°` at 1° per 15 ms).
+- **Safety status (`R12` unmet):** The prototype was built **without** the `3 A` inline fuse, `10 kΩ` enable pull-downs, or external `HW-102` regulator planned earlier (`2,145.01 TL` final BOM). Consequently, the AA circuit has manual switching only (no automatic overcurrent protection), enable levels during MCU reset were not verified, and **requirement `R12` failed `T11`** despite passing voltage (`6.38 V`) and speed (`0.190 m/s` max at duty `240`) bounds. Keep actuator power off until overcurrent protection is fitted and cleared by lab staff.
+- **Failsafe stop:** Releasing a drive button, pressing `STOP`, losing Wi-Fi, or missing commands for `0.5 s` disables motor drive (`ENA = ENB = 0`, free-running coast stop; measured ≤`0.83 s` to wheel rest in `T8`).
 
-| Folder | What is in it | Runs on |
-|---|---|---|
-| `firmware/` | Robot sketches: `RobotBringUp` (first motor test) and `DriveOverWiFi` (final) | ESP32-S3 (C++) |
-| `CameraTest/` | Camera bench test over USB | ESP32 + Mac |
-| `server/` | `main.py`, `config.py` (every number), `logs.py`, `ws.py` (WebSocket) | Mac (Python) |
-| `server/sim/` | Module A: `planner.py` (space-time A*), `locks.py` (cell locks), `fleet.py` (5 robots) | Mac |
-| `server/robot/` | Module B: `link.py` (commands), `markers.py` (ArUco cell reader) | Mac |
-| `dashboard/` | The web page: `index.html`, `style.css`, `app.js`, `map.js` | Browser |
-| `tests/` | The evidence scripts above | Mac |
-| `tools/` | `make_markers.py`, `fake_robot.py` | Mac |
-| `website/` | Build guide and project demo | Browser |
-| `Finished Assignments/` | Assignment 1 and 2 records, including `fleet_simulation.py` | – |
+*(Note: [website/index.html](website/index.html) and [ESP32-Guide.md](ESP32-Guide.md) document an earlier planned wiring variant with a 3 A fuse, pull-downs, and external 5 V regulator.)*
 
-## Robot letters (the same everywhere)
+---
 
-| Letters | Meaning |
+## Robot Command Protocol
+
+| Command | Action |
 |---|---|
-| `F B L R` | Forward, back, spin left, spin right. Repeated every 200 ms while held. |
-| `NF NB NL NR` | Nudge 1 cm or about 4° |
-| `U D` | Lift up, lift down |
-| `S` | STOP |
+| `F` / `B` | Drive forward / reverse at current PWM duty (`60–240`, default `160`; repeated every 200 ms while held) |
+| `L` / `R` | Curve forward left / right (inner wheel at `35%` of outer drive duty) |
+| `NF` / `NB` | Timed nudge pulse (`100 ms` at duty `200`, ~1 cm) |
+| `NL` / `NR` | Timed pivot pulse (`50 ms` at duty `200`, ~4°) |
+| `U` / `D` | Smooth servo lift up (`65°`) / down (`90°`) |
+| `S` | Immediate motor-drive cut-off (`ENA = ENB = 0`, coast to rest) |
+| `GET /speed?d=N` | Set live drive duty (`60–240`; resets to `160` on reboot) |
 
-Change a message between two files only after telling both owners. Sidrah keeps the interface list.
+---
+
+## Repository Structure
+
+| Path | Contents | Runs on |
+|---|---|---|
+| `firmware/` | `DriveOverWiFi/` (final sketch, 411 lines) and `RobotBringUp/` (motor test), each with `bootloader.bin` | ESP32-S3 (C++) |
+| `server/` | `main.py`, `config.py`, `logs.py`, `ws.py`, `requirements.txt` | Mac (Python) |
+| `server/sim/` | `planner.py` (space-time A\*), `locks.py` (cell locks), `fleet.py` (5-robot simulation) | Mac (Python) |
+| `server/robot/` | `link.py` (HTTP/WS robot link), `markers.py` (OpenCV ArUco reader) | Mac (Python) |
+| `dashboard/` | Responsive web UI (`index.html`, `style.css`, `app.js`, `map.js`) | Browser |
+| `tests/` | `test_planner.py`, `test_markers.py`, `latency_test.py` | Mac (Python) |
+| `tools/` | `fake_robot.py` (protocol stand-in), `make_markers.py` (ArUco sheet generator) | Mac (Python) |
+| `CameraTest/` | USB camera bring-up sketch and viewer (`18.6 fps` at `800 × 600`) | ESP32-S3 + Mac |
+| `website/` | Interactive build guide (`index.html`) and project demo (`demo.html`) | Browser |
+| `ESP32-Guide.md` | Board bring-up, XMC bootloader fix, pin map, and troubleshooting | Docs |
+| `startup-backup/` | Original ESP32-S3 flash startup backup (`original-startup.bin`) | Backup |

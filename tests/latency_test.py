@@ -46,14 +46,17 @@ async def run(a):
         print(f"No answers from {a.robot}. Is the robot on and on the same Wi-Fi? {link.state['error']}")
         return False
     p95 = pct(times, 95)
-    passed = p95 <= config.LATENCY_P95_MS and lost <= a.n * 0.05
+    on_time = sum(1 for t in times if t <= config.LATENCY_P95_MS)
+    on_time_pct = 100.0 * on_time / a.n
+    # Table 2 (R3): >=95% of ALL sent commands (not just received replies) must finish within 150 ms.
+    passed = on_time >= 0.95 * a.n
     print(f"\n{a.n} S commands over {a.link.upper()} to {a.robot} in {time.time() - t0:.0f} s")
-    print(f"  answered {len(times)}, lost {lost}")
-    print(f"  round trip: median {statistics.median(times):.1f} ms, 95% {p95:.1f} ms, worst {max(times):.1f} ms")
-    print(f"R3: {'PASS' if passed else 'FAIL'} (needs 95% <= {config.LATENCY_P95_MS} ms)")
-    logs.write("latency", a.link, a.robot, a.n, len(times), lost, round(statistics.median(times), 1),
+    print(f"  answered {len(times)}, lost {lost}, on time (<= {config.LATENCY_P95_MS} ms): {on_time}/{a.n} ({on_time_pct:.1f}%)")
+    print(f"  round trip (answered): median {statistics.median(times):.1f} ms, 95% {p95:.1f} ms, worst {max(times):.1f} ms")
+    print(f"R3: {'PASS' if passed else 'FAIL'} (needs >= 95% of all {a.n} sent <= {config.LATENCY_P95_MS} ms)")
+    logs.write("latency", a.link, a.robot, a.n, len(times), lost, on_time, round(statistics.median(times), 1),
                round(p95, 1), round(max(times), 1), passed,
-               header=["time", "link", "robot", "sent", "answered", "lost", "median_ms", "p95_ms", "worst_ms", "pass"])
+               header=["time", "link", "robot", "sent", "answered", "lost", "on_time", "median_ms", "p95_ms", "worst_ms", "pass"])
     if link._ws:
         await link._ws.close()
     return passed

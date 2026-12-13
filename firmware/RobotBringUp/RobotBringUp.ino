@@ -21,7 +21,7 @@ const int PIN_IN4 = 42;   // right motor direction
 const int PIN_SERVO = 2;  // MG90S signal (orange wire)
 
 // ---- Settings you tune on the bench ----
-int driveDuty = 200;              // 0-255. On the 5 V power bank the motors need a high duty. Raise with + until both wheels turn.
+int driveDuty = 200;              // 0-255. Use - to start low, then + to find the starting duty on the AA pack.
 const int LIFT_DOWN_DEG = 90;     // servo angle with the lever down
 const int LIFT_UP_DEG = 65;       // 25 degrees of travel. Flip the sign if the lever moves the wrong way.
 const uint32_t DRIVE_MS = 1000;   // each test move lasts 1 s
